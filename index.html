@@ -61,6 +61,8 @@ html{background:var(--bg)}
   background:linear-gradient(135deg,var(--lg-rim) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 45%,rgba(255,255,255,0) 58%,rgba(255,255,255,.1) 78%,var(--lg-rim2) 100%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 body.session #side::after{position:fixed;inset:auto;display:none}
+/* carte contenant une vidéo ou un PDF : pas d'effet verre (sur Android, il floutait la vidéo elle-même) */
+.qcard.media{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(14,20,32,.86)!important}
 .action:hover:not(:disabled),.mod:hover,.cchap:hover{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),var(--lg-tint)!important}
 .action.train{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 1px rgba(255,255,255,.28),0 12px 32px rgba(0,0,0,.28)!important}
 .topbar{background:linear-gradient(135deg,rgba(15,35,71,.72),rgba(36,83,158,.55))!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1208,7 +1210,8 @@ function render() {
       <p class="file"><a href="media/${encodeURIComponent(it.pdf)}" target="_blank">${ic('ext')} Ouvrir le PDF en plein écran</a></p>`;
   else body = renderQ(it);
   const nextBtn = isQ(it) ? `<button class="btn primary" id="check">${S.exam ? `Valider et continuer${ic('next')}` : 'Valider'}</button>` : `<button class="btn primary" onclick="next()">Continuer${ic('next')}</button>`;
-  app.innerHTML = `<div class="qcard">${body}<div id="fb"></div>
+  const media = it.type === 'video' || it.type === 'pdf' || (it.type === 'page' && it.youtube);
+  app.innerHTML = `<div class="qcard${media ? ' media' : ''}">${body}<div id="fb"></div>
     <div class="nav"><button class="btn" onclick="prev()" ${S.i ? '' : 'disabled'}>${ic('back')}Précédent</button>${nextBtn}</div></div>`;
   if (isQ(it)) { bindQ(it); document.getElementById('check').onclick = () => S.answered ? next() : check(it); }
   
@@ -1511,7 +1514,7 @@ navTrap();
 (function lgInit() {
   const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
   if (!brands.some(b => /Chromium/.test(b.brand))) return;
-  if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;  const SEL = '.mbox,.action,.mod,.qcard,.cchap,.hero .stat', NS = 'http://www.w3.org/2000/svg', SCALE = 56;
+  if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;  const SEL = '.mbox,.action,.mod,.qcard:not(.media),.cchap,.hero .stat', NS = 'http://www.w3.org/2000/svg', SCALE = 56;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
   svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
