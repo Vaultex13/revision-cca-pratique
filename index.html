@@ -416,6 +416,7 @@ button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
 /* ----- vidéothèque ----- */
 .vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:-34px;position:relative;z-index:2}
 .vbar .seg label{padding:8px 14px}
+.vday{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.3px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--ko) 22%,transparent);color:#fff;margin-right:2px}
 .vbar input[type=search]{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(14,20,32,.45);backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);outline:none}
 .vbar input[type=search]:focus{border-color:var(--brand2)}
 .vjump{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
@@ -475,6 +476,9 @@ button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
 <script src="modules-secourisme.js?v=20261129b"></script>
 <script src="cours.js?v=20261124k"></script>
 <script src="questions-cours.js?v=20261124j"></script>
+<script src="questions-plus.js?v=20261203a"></script>
+<script>/* questions supplémentaires du manuel (secourisme J1, J2, J3) ajoutées à la banque du cours */
+if (window.QUESTIONS_COURS && window.QUESTIONS_PLUS) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.QUESTIONS_PLUS);</script>
 <script>
 // ---------- formations (choix à l'entrée du site) ----------
 const FORMATIONS = {
@@ -496,9 +500,39 @@ function setFormation(k) {
 const app = document.getElementById('app'), bar = document.getElementById('bar'), side = document.getElementById('side');
 const QTYPES = ['mcq','truefalse','match','order','hotspot'];
 const isQ = s => QTYPES.includes(s.type);
-const allQ = () => DATA.modules.flatMap(m => m.steps.filter(isQ).map(s => ({...s, mod:m.id})));
+// ---------- jours de formation du secourisme (programme du guide, p. IV) ----------
+// J1 : modules 1 et 2 · J2 : module 3 + début du module 4 (fractures doigt, main, poignet) · J3 : suite du module 4 (avant-bras → entorses)
+const SDAYS = { 1:{ t:'J1', s:'Pouls, tension, malaises, PLS, obstructions, RCP' }, 2:{ t:'J2', s:'Trousse, plaies, hémorragies, brûlures, emballages, fractures doigt, main, poignet' }, 3:{ t:'J3', s:'Fractures avant-bras, bras, clavicule, luxation, écharpes, membres inférieurs, entorses' } };
+const J3_FROM = 45829; // 1re étape « Fracture de l'avant-bras » du module 4
+let J3SET = null;
+// test de validation final (module 5025) : jour attribué question par question, d'après son sujet
+const FINAL_DAY = { 1788:1, 1861:1, 1864:1, 1793:1,
+  1857:2, 1807:2, 1839:2, 1836:2, 1803:2, 1759:2, 1830:2, 1752:2, 1828:2, 1819:2, 1818:2, 1842:2, 1755:2,
+  1754:3, 1823:3, 1747:3 };
+function stepDay(modId, sid) {
+  if (modId == 5025) return FINAL_DAY[sid] || null;
+  if (modId == 5021 || modId == 5022) return 1;
+  if (modId == 5023) return 2;
+  if (modId != 5024) return null;
+  if (!J3SET) { J3SET = new Set(); const m = (window.MODULES_SECOURISME || { modules:[] }).modules.find(x => x.id == 5024); let on = false;
+    (m ? m.steps : []).forEach(x => { if (x.sid == J3_FROM) on = true; if (on) J3SET.add(x.sid); }); }
+  return J3SET.has(sid) ? 3 : 2;
+}
+// nombre de questions d'un jour (modules + manuel), sans changer de formation
+function sDayCount(d) {
+  const mq = (window.MODULES_SECOURISME || { modules:[] }).modules.reduce((n, m) => n + m.steps.filter(x => isQ(x) && stepDay(m.id, x.sid) === d).length, 0);
+  return mq + ((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d).length;
+}
+// questions du manuel : jour d'après la page citée (PDF 43-71 = J1, 72-95 = J2, 96 et + = J3)
+function coursDay(q) {
+  if (![5021, 5022, 5023, 5024].includes(+q.mod)) return null;
+  const p = Math.min(...(q.cref || []).map(c => c.page).filter(Boolean));
+  if (!isFinite(p)) return stepDay(q.mod, null) || null;
+  return p <= 71 ? 1 : p <= 95 ? 2 : 3;
+}
+const allQ = () => DATA.modules.flatMap(m => m.steps.filter(isQ).map(s => ({...s, mod:m.id, d:stepDay(m.id, s.sid)})));
 // questions rédigées à partir du manuel (questions-cours.js), chacune avec sa citation vérifiée (cref)
-const coursQ = () => { const C = window.QUESTIONS_COURS || {}; return (FK === 'general' ? [...(C.securite || []), ...(C.secourisme || [])] : C[FK] || []).map(q => ({...q})); };
+const coursQ = () => { const C = window.QUESTIONS_COURS || {}; return (FK === 'general' ? [...(C.securite || []), ...(C.secourisme || [])] : C[FK] || []).map(q => ({...q, d:coursDay(q)})); };
 const everyQ = () => [...allQ(), ...coursQ()];
 const mod = id => DATA.modules.find(m => m.id == id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -610,7 +644,7 @@ function chooser() {
   const train = forms.map(([k, f]) => {
     const d = f.data, n = d ? d.modules.reduce((a, m) => a + m.steps.filter(isQ).length, 0) + ((window.QUESTIONS_COURS || {})[k] || []).length : 0;
     return d ? card(`openFormation('${k}');trainSetup(true)`, 'amber', 'target', `Entraînement ${f.label}`, `${n} questions · mode révision ou examen`, 'train') : '';
-  }).join('') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
+  }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
   const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
   const vl = videoList(), vOn = vl.filter(vAvail).length, vSeen = vl.filter(v => (store.v || {})[v.video]).length;
   const videos = vl.length ? card(`openVideos()`, 'blue', 'pcircle', 'Vidéo', `${vl.length} vidéos · ${VGROUPS.length} thèmes${vOn < vl.length ? ` · ${vOn} en ligne` : ''}${vSeen ? ` · ${vSeen} vues` : ''}`, 'wide') : '';
@@ -661,7 +695,7 @@ function videoList() {
         seen.add(s.video);
         const dup = same(s.title) > 1 ? vs.filter(x => x.title === s.title).indexOf(s) + 1 : 0;
         const g = VGROUPS.find(g => g.f === k && (g.mods ? g.mods.includes(m.id) : g.re.test(s.title)));
-        out.push({ ...s, mod:m.id, modName:m.name, f:k, g:g ? g.k : null, vt:vTitle(s, m.id, dup) });
+        out.push({ ...s, mod:m.id, modName:m.name, f:k, g:g ? g.k : null, vt:vTitle(s, m.id, dup), d:k === 'secourisme' ? stepDay(m.id, s.sid) : null });
       });
     }
   }
@@ -683,7 +717,7 @@ function localPlayer(file, autoplay) {
   return `<div class="desc">${ONLINE() ? 'Vidéo bientôt disponible.' : 'Pas de connexion internet : la vidéo ne peut pas être lue.'}</div>`;
 }
 const vAvail = v => LOCAL || (!!v.youtubeId && ONLINE());
-let VF = { f:'all', q:'' }; // filtre de la vidéothèque
+let VF = { f:'all', q:'', d:0 }; // filtre de la vidéothèque (d : jour du secourisme, 0 = tous)
 function openVideos(keep) {
   const y = scrollY; if (!keep && !POP) delete SCROLL.videos; // ouverte depuis le menu : en haut
   S = null; setFormation(null);
@@ -706,10 +740,14 @@ function openVideos(keep) {
     </div></div></header>`;
   app.innerHTML = `<div class="vbar"><span class="seg" id="vf">${[['all', 'Tout'], ['securite', 'Sécurité'], ['secourisme', 'Secourisme']].map(([k, l]) =>
       `<label><input type="radio" name="vf" value="${k}" ${VF.f === k ? 'checked' : ''}>${l}</label>`).join('')}</span>
+    <span class="seg" id="vd">${[[0, 'Tous les jours'], [1, 'J1'], [2, 'J2'], [3, 'J3']].map(([d, l]) =>
+      `<label title="${d ? esc('Secourisme ' + SDAYS[d].t + ' : ' + SDAYS[d].s) : ''}"><input type="radio" name="vd" value="${d}" ${VF.d === d ? 'checked' : ''}>${l}</label>`).join('')}</span>
     <input type="search" id="vq" placeholder="Rechercher une vidéo (ex. extincteur, RCP)" value="${esc(VF.q)}" autocomplete="off">${autoBtn()}</div>
     <div class="vjump" id="vjump"></div><div id="vlist"></div>
     <div class="foot">Usage personnel · contenu Aeroschool · vidéos non répertoriées</div>`;
-  document.querySelectorAll('#vf input').forEach(i => i.onchange = () => { VF.f = i.value; vRender(); });
+  document.querySelectorAll('#vf input').forEach(i => i.onchange = () => { VF.f = i.value; if (VF.f === 'securite' && VF.d) { VF.d = 0; document.querySelector('#vd input[value="0"]').checked = true; } vRender(); });
+  // un jour choisi = vidéos du secourisme de ce jour
+  document.querySelectorAll('#vd input').forEach(i => i.onchange = () => { VF.d = +i.value; if (VF.d && VF.f === 'securite') { VF.f = 'secourisme'; document.querySelector('#vf input[value="secourisme"]').checked = true; } vRender(); });
   const q = document.getElementById('vq'); q.oninput = () => { VF.q = q.value; vRender(); };
   vRender();
   keep ? scrollTo(0, y) : restoreScroll('videos');
@@ -717,7 +755,7 @@ function openVideos(keep) {
 const vNorm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 function vFiltered() {
   const q = vNorm(VF.q.trim());
-  return videoList().filter(v => (VF.f === 'all' || v.f === VF.f) && (!q || vNorm(v.vt + ' ' + v.modName + ' ' + (VGROUPS.find(g => g.k === v.g) || {}).t).includes(q)));
+  return videoList().filter(v => (VF.f === 'all' || v.f === VF.f) && (!VF.d || v.d === VF.d) && (!q || vNorm(v.vt + ' ' + v.modName + ' ' + (VGROUPS.find(g => g.k === v.g) || {}).t).includes(q)));
 }
 const vOrdered = list => [...VGROUPS.flatMap(g => list.filter(v => v.g === g.k)), ...list.filter(v => !v.g)];
 function vRender() {
@@ -737,7 +775,7 @@ function vCard(v, W) {
   return `<button class="vcard ${ok ? '' : 'off'} ${seenIt ? 'seen' : ''}" onclick="playVideo('${v.video}')">
     <span class="vthumb">${v.youtubeId && ONLINE() ? `<img src="https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg" alt="" loading="lazy">` : ''}
       <span class="vplay">${ic(ok ? 'play' : 'x')}</span>${seenIt ? `<span class="vseen">${ic('check')}Vue</span>` : ''}${!ok ? `<span class="vsoon">${ONLINE() ? 'Bientôt' : 'Hors ligne'}</span>` : ''}</span>
-    <span class="vtxt"><b>${esc(v.vt)}</b><small>${esc(v.modName.replace(/^Module (\d) · .*/, 'Secourisme · module $1'))}</small></span></button>`;
+    <span class="vtxt"><b>${esc(v.vt)}</b><small>${v.d ? `<span class="vday">${SDAYS[v.d].t}</span> ` : ''}${esc(v.modName.replace(/^Module (\d) · .*/, 'Secourisme · module $1'))}</small></span></button>`;
 }
 function playVideo(file) {
   const list = vFiltered(), all = videoList();
@@ -1014,11 +1052,15 @@ function startQuiz(which, mistakesOnly) {
   render();
 }
 // ---------- entraînement : paramétrage (source, modules, nombre, mode révision / examen) ----------
-let TRAIN = { src:'both', n:20, exam:false, mods:null };
-try { TRAIN = { ...TRAIN, ...JSON.parse(localStorage.getItem('cca-train')) || {}, mods:null }; } catch (e) {}
+let TRAIN = { src:'both', n:20, exam:false, mods:null, days:null };
+try { TRAIN = { ...TRAIN, ...JSON.parse(localStorage.getItem('cca-train')) || {}, mods:null, days:null }; } catch (e) {}
+// raccourci du menu : QCM du secourisme d'un seul jour
+function trainDay(d) { openFormation('secourisme'); TRAIN.mods = null; TRAIN.days = [d]; trainSetup(true); }
 function trainPool() {
   const src = TRAIN.src === 'cours' ? coursQ() : TRAIN.src === 'modules' ? allQ() : everyQ();
-  return TRAIN.mods ? src.filter(q => TRAIN.mods.includes(q.mod)) : src;
+  const byMod = TRAIN.mods ? src.filter(q => TRAIN.mods.includes(q.mod)) : src;
+  // jours : ne filtre que les questions du secourisme (celles de la sécurité n'ont pas de jour)
+  return TRAIN.days ? byMod.filter(q => !q.d || TRAIN.days.includes(q.d)) : byMod;
 }
 // fromStart : ouvert depuis le premier écran → « Retour » y ramène
 let trainFromStart = false;
@@ -1040,6 +1082,9 @@ function trainSetup(fromStart) {
     </div>
     <h3>Modules inclus</h3>
     <div class="seg" id="t-mods">${mods.map(m => `<label><input type="checkbox" value="${m.id}" ${sel.includes(m.id) ? 'checked' : ''}>${esc(m.name.replace(/^Module (\d) · /, 'M$1 · '))}</label>`).join('')}</div>
+    ${FK === 'securite' ? '' : `<h3>Jours de formation · secourisme</h3>
+    <div class="seg" id="t-days">${[1, 2, 3].map(d => `<label title="${esc(SDAYS[d].s)}"><input type="checkbox" value="${d}" ${!TRAIN.days || TRAIN.days.includes(d) ? 'checked' : ''}>${SDAYS[d].t} <small>(${everyQ().filter(q => q.d === d).length})</small></label>`).join('')}</div>
+    <p class="hint" id="t-dayhint" style="margin:6px 0 0"></p>`}
     <h3>Nombre de questions</h3>
     <div class="seg" id="t-n">${[20, 50, 75, 100, 0].map(n => `<label><input type="radio" name="n" value="${n}" ${TRAIN.n === n ? 'checked' : ''}>${n || 'Toutes'}</label>`).join('')}</div>
     <h3>Mode</h3>
@@ -1053,6 +1098,9 @@ function trainSetup(fromStart) {
     TRAIN.src = app.querySelector('#t-src input:checked').value;
     const ch = [...app.querySelectorAll('#t-mods input:checked')].map(x => +x.value);
     TRAIN.mods = ch.length === mods.length ? null : ch;
+    const dd = app.querySelector('#t-days') ? [...app.querySelectorAll('#t-days input:checked')].map(x => +x.value) : null;
+    TRAIN.days = !dd || dd.length === 3 ? null : dd;
+    const dh = app.querySelector('#t-dayhint'); if (dh) dh.textContent = (TRAIN.days || [1, 2, 3]).map(d => SDAYS[d].t + ' : ' + SDAYS[d].s).join(' · ');
     TRAIN.n = +app.querySelector('#t-n input:checked').value;
     TRAIN.exam = app.querySelector('#t-mode input:checked').value === 'exam';
     const pool = trainPool().length;
