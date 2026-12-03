@@ -416,6 +416,8 @@ button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
 /* ----- vidéothèque ----- */
 .vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:-34px;position:relative;z-index:2}
 .vbar .seg label{padding:8px 14px}
+.vidfirst{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line, rgba(255,255,255,.15));background:rgba(255,255,255,.05);cursor:pointer}
+.vidfirst input{margin-top:3px}.vidfirst>span>span{display:block;font-size:13px;opacity:.8;margin-top:2px}.vidfirst b{display:flex;align-items:center;gap:6px}.vidfirst svg{width:16px;height:16px}
 .vday{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.3px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--ko) 22%,transparent);color:#fff;margin-right:2px}
 .vbar input[type=search]{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(14,20,32,.45);backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);outline:none}
 .vbar input[type=search]:focus{border-color:var(--brand2)}
@@ -1052,7 +1054,7 @@ function startQuiz(which, mistakesOnly) {
   render();
 }
 // ---------- entraînement : paramétrage (source, modules, nombre, mode révision / examen) ----------
-let TRAIN = { src:'both', n:20, exam:false, mods:null, days:null };
+let TRAIN = { src:'both', n:20, exam:false, mods:null, days:null, vids:true };
 try { TRAIN = { ...TRAIN, ...JSON.parse(localStorage.getItem('cca-train')) || {}, mods:null, days:null }; } catch (e) {}
 // raccourci du menu : QCM du secourisme d'un seul jour
 function trainDay(d) { openFormation('secourisme'); TRAIN.mods = null; TRAIN.days = [d]; trainSetup(true); }
@@ -1084,7 +1086,8 @@ function trainSetup(fromStart) {
     <div class="seg" id="t-mods">${mods.map(m => `<label><input type="checkbox" value="${m.id}" ${sel.includes(m.id) ? 'checked' : ''}>${esc(m.name.replace(/^Module (\d) · /, 'M$1 · '))}</label>`).join('')}</div>
     ${FK === 'securite' ? '' : `<h3>Jours de formation · secourisme</h3>
     <div class="seg" id="t-days">${[1, 2, 3].map(d => `<label title="${esc(SDAYS[d].s)}"><input type="checkbox" value="${d}" ${!TRAIN.days || TRAIN.days.includes(d) ? 'checked' : ''}>${SDAYS[d].t} <small>(${everyQ().filter(q => q.d === d).length})</small></label>`).join('')}</div>
-    <p class="hint" id="t-dayhint" style="margin:6px 0 0"></p>`}
+    <p class="hint" id="t-dayhint" style="margin:6px 0 0"></p>
+    <label class="vidfirst" id="t-vidbox"><input type="checkbox" id="t-vids" ${TRAIN.vids !== false ? 'checked' : ''}><span><b>${ic('play')} Vidéos du jour d'abord</b><span>Comme un module : les vidéos du jour choisi, puis les questions.</span></span></label>`}
     <h3>Nombre de questions</h3>
     <div class="seg" id="t-n">${[20, 50, 75, 100, 0].map(n => `<label><input type="radio" name="n" value="${n}" ${TRAIN.n === n ? 'checked' : ''}>${n || 'Toutes'}</label>`).join('')}</div>
     <h3>Mode</h3>
@@ -1103,23 +1106,33 @@ function trainSetup(fromStart) {
     const dh = app.querySelector('#t-dayhint'); if (dh) dh.textContent = (TRAIN.days || [1, 2, 3]).map(d => SDAYS[d].t + ' : ' + SDAYS[d].s).join(' · ');
     TRAIN.n = +app.querySelector('#t-n input:checked').value;
     TRAIN.exam = app.querySelector('#t-mode input:checked').value === 'exam';
+    const vb = app.querySelector('#t-vids'); if (vb) TRAIN.vids = vb.checked;
+    const vbox = app.querySelector('#t-vidbox'); if (vbox) vbox.style.display = TRAIN.days ? '' : 'none';
     const pool = trainPool().length;
     // nombres plus grands que la réserve : désactivés
     app.querySelectorAll('#t-n input').forEach(x => { x.disabled = +x.value > pool; });
     if (TRAIN.n > pool) { const ok = [...app.querySelectorAll('#t-n input')].filter(x => !x.disabled); const last = ok.filter(x => +x.value).pop() || ok[ok.length - 1]; last.checked = true; TRAIN.n = +last.value; }
     const n = TRAIN.n ? Math.min(TRAIN.n, pool) : pool;
-    app.querySelector('#t-total').textContent = pool ? `${n} question${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} au hasard parmi ${pool} · ${TRAIN.exam ? 'mode examen' : 'mode révision'}` : 'Aucune question avec ces réglages.';
+    const nv = dayVideos().length;
+    app.querySelector('#t-total').textContent = pool ? `${nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') + ' puis ' : ''}${n} question${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} au hasard parmi ${pool} · ${TRAIN.exam ? 'mode examen' : 'mode révision'}` : 'Aucune question avec ces réglages.';
     document.getElementById('t-go').disabled = !pool;
   };
   app.querySelectorAll('.setup input').forEach(x => x.addEventListener('change', sync));
   sync(); scrollTo(0, 0);
 }
+// vidéos du secourisme des jours choisis, dans l'ordre des modules (à regarder avant les questions)
+function dayVideos() {
+  if (!TRAIN.days || TRAIN.vids === false || FK === 'securite') return [];
+  return videoList().filter(v => v.f === 'secourisme' && TRAIN.days.includes(v.d)).map(v => ({ ...v, type:'video', title:v.vt }));
+}
 function startTrain() {
   const pool = trainPool();
   if (!pool.length) return;
-  try { localStorage.setItem('cca-train', JSON.stringify({ src:TRAIN.src, n:TRAIN.n, exam:TRAIN.exam })); } catch (e) {}
-  const items = shuffle(pool).slice(0, TRAIN.n || pool.length);
-  S = { title:`${TRAIN.exam ? 'Examen blanc' : 'Entraînement'} – ${items.length} questions`, modId:null, mode:'quiz', exam:TRAIN.exam, train:true,
+  try { localStorage.setItem('cca-train', JSON.stringify({ src:TRAIN.src, n:TRAIN.n, exam:TRAIN.exam, vids:TRAIN.vids })); } catch (e) {}
+  const qs = shuffle(pool).slice(0, TRAIN.n || pool.length), vids = dayVideos();
+  const items = [...vids, ...qs];
+  const days = TRAIN.days && FK !== 'securite' ? ' ' + TRAIN.days.map(d => SDAYS[d].t).join('+') : '';
+  S = { title:`${TRAIN.exam ? 'Examen blanc' : 'Entraînement'}${days} – ${vids.length ? vids.length + ' vidéos + ' : ''}${qs.length} questions`, modId:null, mode:'quiz', exam:TRAIN.exam, train:true,
     items, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
   render();
 }
