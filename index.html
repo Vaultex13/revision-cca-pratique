@@ -537,7 +537,8 @@ function coursDay(q) {
   if (!isFinite(p)) return stepDay(q.mod, null) || null;
   return p <= 71 ? 1 : p <= 95 ? 2 : 3;
 }
-const allQ = () => DATA.modules.flatMap(m => m.steps.filter(isQ).map(s => ({...s, mod:m.id, d:stepDay(m.id, s.sid)})));
+// vsid : la vidéo qui précède la question dans le module (la question porte sur cette vidéo)
+const allQ = () => DATA.modules.flatMap(m => { let v = null; return m.steps.map(s => { if (s.type === 'video') v = s.sid; return isQ(s) ? {...s, mod:m.id, d:stepDay(m.id, s.sid), vsid:v} : null; }).filter(Boolean); });
 // questions rédigées à partir du manuel (questions-cours.js), chacune avec sa citation vérifiée (cref)
 const coursQ = () => { const C = window.QUESTIONS_COURS || {}; return (FK === 'general' ? [...(C.securite || []), ...(C.secourisme || [])] : C[FK] || []).map(q => ({...q, d:coursDay(q)})); };
 const everyQ = () => [...allQ(), ...coursQ()];
@@ -1092,7 +1093,7 @@ function trainSetup(fromStart) {
     ${FK === 'securite' ? '' : `<h3>Jours de formation · secourisme</h3>
     <div class="seg" id="t-days">${[1, 2, 3].map(d => `<label title="${esc(SDAYS[d].s)}"><input type="checkbox" value="${d}" ${!TRAIN.days || TRAIN.days.includes(d) ? 'checked' : ''}>${SDAYS[d].t} <small>(${everyQ().filter(q => q.d === d).length})</small></label>`).join('')}</div>
     <p class="hint" id="t-dayhint" style="margin:6px 0 0"></p>
-    <label class="vidfirst" id="t-vidbox"><input type="checkbox" id="t-vids" ${TRAIN.vids !== false ? 'checked' : ''}><span><b>${ic('play')} Vidéos du jour d'abord</b><span>Comme un module : les vidéos du jour choisi, puis les questions.</span></span></label>`}
+    <label class="vidfirst" id="t-vidbox"><input type="checkbox" id="t-vids" ${TRAIN.vids !== false ? 'checked' : ''}><span><b>${ic('play')} Apprendre avec les vidéos</b><span>Chaque vidéo du jour, suivie des questions sur le même thème. L'ordre des thèmes change à chaque fois.</span></span></label>`}
     <h3>Nombre de questions</h3>
     <div class="seg" id="t-n">${[20, 50, 75, 100, 0].map(n => `<label><input type="radio" name="n" value="${n}" ${TRAIN.n === n ? 'checked' : ''}>${n || 'Toutes'}</label>`).join('')}</div>
     <h3>Mode</h3>
@@ -1119,13 +1120,82 @@ function trainSetup(fromStart) {
     if (TRAIN.n > pool) { const ok = [...app.querySelectorAll('#t-n input')].filter(x => !x.disabled); const last = ok.filter(x => +x.value).pop() || ok[ok.length - 1]; last.checked = true; TRAIN.n = +last.value; }
     const n = TRAIN.n ? Math.min(TRAIN.n, pool) : pool;
     const nv = dayVideos().length;
-    app.querySelector('#t-total').textContent = pool ? `${nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') + ' puis ' : ''}${n} question${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} au hasard parmi ${pool} · ${TRAIN.exam ? 'mode examen' : 'mode révision'}` : 'Aucune question avec ces réglages.';
+    app.querySelector('#t-total').textContent = pool ? `${nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') + ', chacune suivie de ses questions · ' : ''}${n} question${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} au hasard parmi ${pool} · ${TRAIN.exam ? 'mode examen' : 'mode révision'}` : 'Aucune question avec ces réglages.';
     document.getElementById('t-go').disabled = !pool;
   };
   app.querySelectorAll('.setup input').forEach(x => x.addEventListener('change', sync));
   sync(); scrollTo(0, 0);
 }
-// vidéos du secourisme des jours choisis, dans l'ordre des modules (à regarder avant les questions)
+// ---- thèmes du secourisme : pages du manuel (n° de page du PDF) + vidéos de l'école qui en parlent ----
+// Sert à l'entraînement par jour : une vidéo, puis les questions du même thème ; l'ordre des thèmes change à chaque fois.
+const SCHAP = [
+  [1, 'Bilan et prise de pouls', [43, 44], [45723, 45724]],
+  [1, 'Tension artérielle', [45], [45728]],
+  [1, 'Hyperventilation', [46], [45730]],
+  [1, 'Extraction de siège et malaise vagal', [47, 50], [45733, 45734]],
+  [1, 'Coma et PLS', [51, 53], [45740, 45741]],
+  [1, "Obstruction chez l'adulte", [54, 56], [45750]],
+  [1, 'Obstruction chez le nourrisson', [57, 58], [45756]],
+  [1, 'ACR, DSA et RCP adulte avec matériel', [59, 66], [48491, 48506]],
+  [1, 'RCP adulte sans matériel', [67], [48488]],
+  [1, "RCP de l'enfant", [68, 69], [48496]],
+  [1, 'RCP du nourrisson', [70, 71], [48500, 48501]],
+  [2, 'Trousse, hygiène et corps étrangers', [72, 76], []],
+  [2, 'Bandages et plaie superficielle', [77, 79], [48462, 48463, 48466]],
+  [2, 'Hémorragies et garrot', [80, 83], [48471, 48474]],
+  [2, 'Brûlures et bandages occlusifs', [84, 87], [48478, 48464, 48465]],
+  [2, 'Emballages', [88, 89], [48483, 48484, 48485, 48486]],
+  [2, 'Fractures et fracture du doigt', [90, 91], [45785]],
+  [2, 'Fracture de la main', [92, 93], [45799]],
+  [2, 'Fracture du poignet', [94, 95], [45815]],
+  [3, "Fracture de l'avant-bras", [96, 97], [45829]],
+  [3, 'Écharpes', [98, 98, 102, 102], [45849]],
+  [3, 'Fracture du bras', [99], [45841]],
+  [3, "Luxation de l'épaule", [100, 101], [45845]],
+  [3, 'Fracture de la cheville', [103, 104], [45851]],
+  [3, 'Fracture de la jambe', [105, 106], [45855]],
+  [3, 'Entorses', [107], [45859, 45860]]
+].map(([d, t, pg, v], i) => ({ i, d, t, pg, v }));
+function chapOfPage(p) {
+  return SCHAP.find(c => { for (let k = 0; k < c.pg.length; k += 2) if (p >= c.pg[k] && p <= (c.pg[k + 1] ?? c.pg[k])) return true; return false; });
+}
+function chapOf(q) {
+  if (q.vsid) { const c = SCHAP.find(c => c.v.includes(q.vsid)); if (c) return c; }
+  let pages = (q.cref || []).map(c => c.page).filter(Boolean);
+  if (!pages.length && COURS && COURS.q[q.sid]) pages = COURS.q[q.sid].filter(r => COURS.docs[r.doc].kind === 'manuel').map(r => r.page);
+  const c = pages.length ? chapOfPage(Math.min(...pages)) || null : null;
+  // page 87 partagée entre brûlures et emballages
+  if (c && c.pg[0] === 84 && /emballage|triangle/i.test(q.title || '')) return SCHAP.find(x => x.pg[0] === 88);
+  // questions générales sur les fractures, vues le J2 (renvoi vers une page du J3) : thème « Fractures » du J2
+  if (c && q.d === 2 && c.d === 3) return SCHAP.find(x => x.pg[0] === 90);
+  return c;
+}
+// séance « vidéo puis ses questions » : thèmes des jours choisis, ordre mélangé
+function chapterItems(qs) {
+  const vids = dayVideos(), byV = new Map(vids.map(v => [v.sid, v]));
+  // thèmes avec vidéo dans un ordre mélangé ; thèmes sans vidéo (trousse…) à la fin
+  const pick = SCHAP.filter(c => TRAIN.days.includes(c.d));
+  const chs = [...shuffle(pick.filter(c => c.v.length)), ...pick.filter(c => !c.v.length)], left = new Set(qs);
+  const items = [];
+  chs.forEach(c => {
+    const mine = qs.filter(q => left.has(q) && chapOf(q) === c);
+    mine.forEach(q => left.delete(q));
+    const vs = c.v.map(id => byV.get(id)).filter(Boolean).map((v, k, a) => ({ ...v, part:`${c.t}${a.length > 1 ? ` · vidéo ${k + 1}/${a.length}` : ''}` }));
+    vs.forEach(v => byV.delete(v.sid));
+    items.push(...vs, ...shuffle(mine));
+  });
+  // vidéos ou questions sans thème reconnu : à la fin
+  return [...items, ...byV.values(), ...shuffle([...left])];
+}
+// au moins une question par thème qui a une vidéo (si la réserve en a), le reste au hasard
+function pickChapterQs(pool, n) {
+  if (!n || n >= pool.length) return pool;
+  const sh = shuffle(pool), out = new Set();
+  shuffle(SCHAP.filter(c => TRAIN.days.includes(c.d) && c.v.length)).forEach(c => { if (out.size < n) { const q = sh.find(q => !out.has(q) && chapOf(q) === c); if (q) out.add(q); } });
+  for (const q of sh) { if (out.size >= n) break; out.add(q); }
+  return [...out];
+}
+// vidéos du secourisme des jours choisis, dans l'ordre des modules
 function dayVideos() {
   if (!TRAIN.days || TRAIN.vids === false || FK === 'securite') return [];
   return videoList().filter(v => v.f === 'secourisme' && TRAIN.days.includes(v.d)).map(v => ({ ...v, type:'video', title:v.vt }));
@@ -1134,8 +1204,9 @@ function startTrain() {
   const pool = trainPool();
   if (!pool.length) return;
   try { localStorage.setItem('cca-train', JSON.stringify({ src:TRAIN.src, n:TRAIN.n, exam:TRAIN.exam, vids:TRAIN.vids })); } catch (e) {}
-  const qs = shuffle(pool).slice(0, TRAIN.n || pool.length), vids = dayVideos();
-  const items = [...vids, ...qs];
+  const vids = dayVideos();
+  const qs = vids.length ? pickChapterQs(pool, TRAIN.n) : shuffle(pool).slice(0, TRAIN.n || pool.length);
+  const items = vids.length ? chapterItems(qs) : qs;
   const days = TRAIN.days && FK !== 'securite' ? ' ' + TRAIN.days.map(d => SDAYS[d].t).join('+') : '';
   S = { title:`${TRAIN.exam ? 'Examen blanc' : 'Entraînement'}${days} – ${vids.length ? vids.length + ' vidéos + ' : ''}${qs.length} questions`, modId:null, mode:'quiz', exam:TRAIN.exam, train:true,
     items, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
@@ -1198,7 +1269,7 @@ function render() {
   }
   let body = '';
   if (it.type === 'intro') body = `<div class="kicker"><span class="type">${ic('book')}Introduction</span></div><h2 class="q-title">${esc(it.title)}</h2><div class="intro">${it.html}</div>`;
-  else if (it.type === 'video') body = `<div class="kicker"><span class="type">${ic('play')}Vidéo</span></div><h2 class="q-title">${esc(it.title)}</h2>
+  else if (it.type === 'video') body = `<div class="kicker"><span class="type">${ic('play')}Vidéo${it.part ? ` · ${esc(it.part)}` : ''}</span></div><h2 class="q-title">${esc(it.title)}</h2>
       ${it.description ? `<div class="desc">${it.description}</div>` : ''}
       ${useYT(it)
         ? `<div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/${it.youtubeId}" title="${esc(it.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
