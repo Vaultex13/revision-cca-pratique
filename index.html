@@ -148,6 +148,13 @@ main.narrow{max-width:820px}
 .report summary .rk svg.i{width:15px;height:15px;stroke-width:3}
 .report summary .rt{flex:1;min-width:0}
 .report .rbody{padding:4px 16px 14px;border-top:1px solid var(--line)}
+/* carnet d'erreurs */
+.ecount{flex:none;min-width:34px;text-align:center;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--kobg);color:var(--ko)}
+.eprog{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.eans{margin:6px 0 10px;padding-left:22px}.eans li{margin:3px 0}
+.ehint{color:var(--mute);font-size:14px;text-align:center;margin:4px 0 14px}
+.enote{margin:14px 0 0;font-size:14.5px;text-align:center}
+.enote b.ko{color:var(--ko)}.enote b.ok{color:var(--ok)}
 .report .rbody .q-title{display:none}
 .report .rbody .kicker{justify-content:flex-start}
 .report-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
@@ -498,11 +505,19 @@ const FORMATIONS = {
 if (window.MODULES && window.MODULES_SECOURISME) FORMATIONS.general = { label:'Générale', code:'SCU + SCO', icon:'target', hidden:true,
   data:{ modules:[...window.MODULES.modules, ...window.MODULES_SECOURISME.modules] },
   icons:{ ...FORMATIONS.securite.icons, ...FORMATIONS.secourisme.icons } };
+// ---- mode « app » : ?app=secourisme ou ?app=securite → une seule formation (raccourcis du bureau, toujours à jour) ----
+const APP = (k => FORMATIONS[k] && FORMATIONS[k].data && k !== 'general' ? k : null)(new URLSearchParams(location.search).get('app'));
+if (APP) {
+  for (const k of Object.keys(FORMATIONS)) if (k !== APP) delete FORMATIONS[k];
+  if (window.QUESTIONS_COURS) for (const k of Object.keys(window.QUESTIONS_COURS)) if (k !== APP) delete window.QUESTIONS_COURS[k];
+  document.title = 'CCA ' + FORMATIONS[APP].label;
+}
+const BRAND = APP ? 'CCA ·' : 'CCA · Pratique';
 let FK = null, F = null, DATA = null, MOD_IC = {};
 function setFormation(k) {
   FK = k; F = k && FORMATIONS[k];
   DATA = F ? F.data : null; MOD_IC = F ? F.icons : {};
-  if (location.hash !== '#' + (k || '')) history.replaceState(history.state, '', k ? '#' + k : location.pathname);
+  if (location.hash !== '#' + (k || '')) history.replaceState(history.state, '', k ? '#' + k : location.pathname + location.search);
 }
 const app = document.getElementById('app'), bar = document.getElementById('bar'), side = document.getElementById('side');
 const QTYPES = ['mcq','truefalse','match','order','hotspot'];
@@ -616,11 +631,19 @@ const KEY = 'cca-revision-v1';
 let store = { q:{}, runs:{} };
 try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+// ---- carnet d'erreurs (comme le CCA Slot) : toute question ratée y est notée (×2 = ratée 2 fois) ;
+//      elle en sort après ERR_OUT bonnes réponses d'affilée
+const ERR_OUT = 2;
+if (!store.err) { store.err = {}; Object.entries(store.q).forEach(([sid, r]) => { if (r.last === false) store.err[sid] = { n:r.ko || 1, ok:0, ts:Date.now() }; }); save(); }
 function record(sid, ok) {
   const r = store.q[sid] || { ok:0, ko:0, last:null };
-  ok ? r.ok++ : r.ko++; r.last = ok; store.q[sid] = r; save();
+  ok ? r.ok++ : r.ko++; r.last = ok; store.q[sid] = r;
+  const e = store.err[sid];
+  if (!ok) store.err[sid] = { n:(e ? e.n : 0) + 1, ok:0, ts:Date.now() };
+  else if (e && ++e.ok >= ERR_OUT) delete store.err[sid];
+  save();
 }
-const isMistake = sid => store.q[sid] && store.q[sid].last === false;
+const isMistake = sid => !!store.err[sid];
 
 // ---------- écran d'entrée : choix de la formation ----------
 // ----- position de défilement gardée par écran (menu, accueil d'un module, liste des vidéos) : un retour y ramène -----
@@ -644,9 +667,9 @@ function chooser() {
   document.body.classList.remove('session');
   side.innerHTML = '';
   bar.innerHTML = `<header class="hero"><div class="hero-in">
-    <div class="brand"><span class="logo">${ic('plane')}</span>CCA · Pratique</div>
-    <h1>Que veux-tu réviser ?</h1>
-    <p>Choisis une formation</p></div></header>`;
+    <div class="brand"><span class="logo">${ic('plane')}</span>${APP ? 'CCA · ' + F_APP().label : 'CCA · Pratique'}</div>
+    <h1>${APP ? F_APP().label : 'Que veux-tu réviser ?'}</h1>
+    <p>${APP === 'secourisme' ? 'Vidéos, modules et QCM J1, J2, J3' : APP ? 'Vidéos, modules et entraînement' : 'Choisis une formation'}</p></div></header>`;
   // menu principal en 3 encadrés : Modules / Cours / Entraînement (colonne gauche = sécurité, droite = secourisme)
   const G = FORMATIONS.general, nG = G ? dedupQ([...G.data.modules.flatMap(m => m.steps.filter(isQ)), ...Object.values(window.QUESTIONS_COURS || {}).flat()]).length : 0;
   const forms = Object.entries(FORMATIONS).filter(([, f]) => !f.hidden);
@@ -663,10 +686,12 @@ function chooser() {
     const d = f.data, n = d ? dedupQ([...d.modules.flatMap(m => m.steps.filter(isQ)), ...((window.QUESTIONS_COURS || {})[k] || [])]).length : 0;
     return d ? card(`openFormation('${k}');trainSetup(true)`, 'amber', 'target', `Entraînement ${f.label}`, `${n} questions · mode révision ou examen`, 'train') : '';
   }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
+  const nErr = errCount();
+  const train2 = card(`openErrors()`, 'red', 'flag', "Mon carnet d'erreurs", nErr ? `${nErr} question${nErr > 1 ? 's' : ''} à retravailler · sortent après ${ERR_OUT} bonnes réponses d'affilée` : 'Aucune erreur pour l\'instant', 'train wide');
   const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
   const vl = videoList(), vOn = vl.filter(vAvail).length, vSeen = vl.filter(v => (store.v || {})[v.video]).length;
   const videos = vl.length ? card(`openVideos()`, 'blue', 'pcircle', 'Vidéo', `${vl.length} vidéos · ${VGROUPS.length} thèmes${vOn < vl.length ? ` · ${vOn} en ligne` : ''}${vSeen ? ` · ${vSeen} vues` : ''}`, 'wide') : '';
-  app.innerHTML = `<div class="menu">${box('shield', 'Modules', modules)}${box('book', 'Cours', cours)}${box('pcircle', 'Vidéos', videos)}${box('target', 'Entraînement', train)}</div>
+  app.innerHTML = APP ? `<div class="menu">${box('pcircle', 'Vidéos', videos)}${box('shield', 'Modules', modules)}${box('target', 'Entraînement', train + train2)}</div>` : `<div class="menu">${box('shield', 'Modules', modules)}${box('book', 'Cours', cours)}${box('pcircle', 'Vidéos', videos)}${box('target', 'Entraînement', train + train2)}</div>
     <div class="foot">Usage personnel · contenu Aeroschool · progression enregistrée dans ce navigateur</div>`;
   restoreScroll('menu');
 }
@@ -674,6 +699,7 @@ function openFormation(k) { if (!POP) delete SCROLL['home:' + k]; setFormation(k
 
 // ---------- vidéothèque : toutes les vidéos des deux formations, rangées par thème ----------
 // Sécurité : par équipement (modules regroupés) ; secourisme : par geste (d'après le titre, les modules mélangent les thèmes)
+const F_APP = () => FORMATIONS[APP];
 const VGROUPS = [
   { k:'survie', f:'securite', t:'Gilets et signalisation', s:'Gilets adulte, enfant, bébé · balise · stylo lance-fusée · Sky Blazer', icn:'vest', mods:[5681, 5684, 5685] },
   { k:'evac', f:'securite', t:'Positions et évacuations', s:'Positions de sécurité · évacuations terrestres et maritimes', icn:'door', mods:[5682, 5683] },
@@ -685,7 +711,7 @@ const VGROUPS = [
   { k:'plaies', f:'secourisme', t:'Plaies, hémorragies et brûlures', s:'Plaie · hémorragie · garrots · brûlure', icn:'cross', re:/plaie|h[ée]morragie|garrot|br[ûu]lure/i },
   { k:'bandages', f:'secourisme', t:'Bandages et emballages', s:'Bandages simples et occlusifs · emballages', icn:'doc', re:/bandage|emball/i },
   { k:'trauma', f:'secourisme', t:'Fractures, entorses et luxations', s:'Fractures · luxation · écharpes · entorses', icn:'bone', re:/fracture|luxation|[ée]charpe|entorse/i },
-];
+].filter(g => !APP || g.f === APP);
 // titres propres : majuscules adoucies, titres tronqués ou trop vagues complétés
 function vTitle(s, modId, dup) {
   let t = s.title.trim();
@@ -694,7 +720,7 @@ function vTitle(s, modId, dup) {
        .replace(/\brcp\b/gi, 'RCP').replace(/\bpls\b/gi, 'PLS').replace(/\bavox\b/gi, 'AVOX').replace(/sky blazer/gi, 'Sky Blazer').replace(/hafex/gi, 'Hafex').replace(/\bh2o\b/gi, 'H2O')
        .replace(/^Evacuations - terrestres$/i, 'Évacuations terrestres').replace(/^Evac/, 'Évac').replace(/^Le "feu-fumee"$/i, 'Le « feu-fumée »')
        .replace(/avant-$/, 'avant-bras').replace(/^Emballes /, 'Emballage ').replace(/^Administration /i, 'Administration O2 ').replace(/O2 O2/, 'O2')
-       .replace(/^(Administration O2 bébé) O2$/, '$1').replace(/^Evolutions RCP Nourrisson$/, 'Évolutions RCP nourrisson').replace(/^Emballages de la tête$/, 'Emballage de la tête');
+       .replace(/^(Administration O2 bébé) O2$/, '$1').replace(/^Evolutions RCP Nourrisson$/, 'Évolutions RCP nourrisson').replace(/^Emballages de la tête$/, 'Emballage de la tête').replace(/^Hémorragie$/, 'Bandage Compressif Hémorragie');
   if (modId === 5689) t = (t === 'Descriptions' ? 'Description' : t === 'Prévols' ? 'Prévol' : t) + ' · hache et pied de biche';
   if (dup) t += ` (partie ${dup})`;
   return t;
@@ -746,7 +772,7 @@ function openVideos(keep) {
   side.innerHTML = '';
   const all = videoList(), on = all.filter(vAvail).length, watched = all.filter(v => (store.v || {})[v.video]).length;
   bar.innerHTML = `<header class="hero"><div class="hero-in">
-    <div class="brand"><span class="logo">${ic('pcircle')}</span>CCA · Pratique Vidéos
+    <div class="brand"><span class="logo">${ic('pcircle')}</span>${BRAND} Vidéos${APP ? ' ' + F_APP().label.toLowerCase() : ''}
       <button class="back" style="margin-left:auto;font-weight:600" onclick="chooser()">${ic('back')}Menu principal</button></div>
     <h1>Vidéo</h1>
     <p>${all.length} vidéos rangées par thème · sécurité et secourisme</p>
@@ -881,7 +907,7 @@ function home() {
   const mist = everyQ().filter(q => isMistake(q.sid)).length, nCours = coursQ().length;
   const vids = DATA.modules.reduce((a, m) => a + m.steps.filter(s => s.type === 'video').length, 0);
   bar.innerHTML = `<header class="hero"><div class="hero-in">
-    <div class="brand"><span class="logo">${ic(F.icon)}</span>CCA · Pratique ${F.label}
+    <div class="brand"><span class="logo">${ic(F.icon)}</span>${BRAND} ${F.label}
       <button class="back" style="margin-left:auto;font-weight:600" onclick="chooser()">${ic('back')}Changer de module</button></div>
     <h1>Révision des modules ${F.code}</h1>
     <p>${(() => { const na = DATA.modules.filter(m => m.assessment).length; return `${DATA.modules.length - na} modules${na ? ' + test final' : ''}`; })()} · ${Q.length} questions · ${vids} vidéos</p>
@@ -892,7 +918,7 @@ function home() {
       <div class="stat"><b>${good}</b><span>maîtrisées</span></div>
     </div></div></header>`;
   let h = `<div class="actions" style="grid-template-columns:1fr">
-    <button class="action" onclick="startQuiz('mistakes')" ${mist ? '' : 'disabled'}><span class="ic red">${ic('redo')}</span><span><b>Revoir mes erreurs</b><span>${mist ? mist + ' question' + (mist > 1 ? 's' : '') : 'Aucune pour l\'instant'}</span></span></button>
+    <button class="action" onclick="openErrors('${FK}')"><span class="ic red">${ic('flag')}</span><span><b>Mon carnet d'erreurs</b><span>${mist ? mist + ' question' + (mist > 1 ? 's' : '') + ' à retravailler' : 'Aucune erreur pour l\'instant'}</span></span></button>
   </div>
   <div class="section-title"><h3>Modules</h3><a href="#" onclick="settings();return false">${ic('gear')} Paramètres</a></div><div class="grid">`;
   for (const m of DATA.modules) {
@@ -1029,7 +1055,7 @@ function qRefs(q, mid) {
 
 // ---------- paramètres : réinitialiser la progression ----------
 // (les identifiants d'étapes sont uniques sur le site de l'école : effacer un module ne touche pas aux autres)
-const resetMod = m => { delete store.runs[m.id]; m.steps.forEach(s => delete store.q[s.sid]); coursQ().filter(q => q.mod === m.id).forEach(q => delete store.q[q.sid]); };
+const resetMod = m => { delete store.runs[m.id]; m.steps.forEach(s => { delete store.q[s.sid]; delete store.err[s.sid]; }); coursQ().filter(q => q.mod === m.id).forEach(q => { delete store.q[q.sid]; delete store.err[q.sid]; }); };
 const modDone = m => m.steps.filter(s => isQ(s) && store.q[s.sid]).length;
 function settings() {
   S = null; app.className = 'narrow';
@@ -1052,6 +1078,79 @@ function askReset(which) {
   if (!window.confirm(`Effacer la progression de ${label} ?\nCette action est définitive.`)) return;
   (which === 'all' ? DATA.modules : [mod(which)]).forEach(resetMod);
   save(); settings();
+}
+
+// ---------- carnet d'erreurs ----------
+// toutes les questions connues (les deux formations), par identifiant
+function knownQ() {
+  const out = new Map();
+  for (const [k, f] of Object.entries(FORMATIONS)) {
+    if (k === 'general' || !f.data) continue;
+    f.data.modules.forEach(m => m.steps.filter(isQ).forEach(s => { if (!out.has(String(s.sid))) out.set(String(s.sid), { ...s, mod:m.id, f:k, d:k === 'secourisme' ? stepDay(m.id, s.sid) : null }); }));
+    ((window.QUESTIONS_COURS || {})[k] || []).forEach(q => { if (!out.has(String(q.sid))) out.set(String(q.sid), { ...q, f:k, d:k === 'secourisme' ? coursDay(q) : null }); });
+  }
+  return out;
+}
+function errList() { const K = knownQ(); return Object.keys(store.err).map(id => K.get(id)).filter(Boolean); }
+const errCount = () => errList().length;
+function errNote() {
+  const a = S && S.eNew || 0, b = S && S.eOut || 0;
+  if (!a && !b) return '';
+  return `<p class="enote">${a ? `<b class="ko">${a}</b> erreur${a > 1 ? 's' : ''} notée${a > 1 ? 's' : ''} dans ton carnet` : ''}${a && b ? ' · ' : ''}${b ? `<b class="ok">${b}</b> erreur${b > 1 ? 's' : ''} éliminée${b > 1 ? 's' : ''}` : ''}</p>`;
+}
+function answerHTML(q) {
+  if (q.type === 'mcq' || q.type === 'truefalse') return `<ul class="eans">${q.options.filter(o => o.correct).map(o => `<li>${esc(o.text)}</li>`).join('')}</ul>`;
+  if (q.type === 'order') return `<ol class="eans">${q.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  if (q.type === 'match') return `<ul class="eans">${q.pairs.map(p => `<li>${esc(p.left)} → ${esc(p.right)}</li>`).join('')}</ul>`;
+  if (q.type === 'hotspot') return `<ol class="eans">${(q.zones || []).map(z => `<li>${esc(z.name)}</li>`).join('')}</ol>`;
+  return '';
+}
+let EF = 'all', errFrom = null, errAsk = false;
+function errFilter(list) {
+  if (EF === 'securite' || EF === 'secourisme') return list.filter(q => q.f === EF);
+  if (/^j[123]$/.test(EF)) return list.filter(q => q.f === 'secourisme' && q.d === +EF[1]);
+  return list;
+}
+function openErrors(f) {
+  if (f !== undefined) { EF = f && FORMATIONS[f] && f !== 'general' ? f : 'all'; errFrom = FK ? 'home' : 'chooser'; }
+  errAsk = false;
+  // contexte d'affichage (renvois au manuel, menu de la série) : formation générale s'il y en a une
+  const ctx = FORMATIONS.general ? 'general' : Object.keys(FORMATIONS).find(k => FORMATIONS[k].data);
+  S = null; closeCours(); setFormation(EF === 'securite' || EF === 'secourisme' ? EF : /^j/.test(EF) ? 'secourisme' : ctx);
+  if (!F || !F.data) setFormation(ctx);
+  app.className = 'narrow'; document.body.classList.remove('session'); side.innerHTML = '';
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back" onclick="errBack()">${ic('back')}${errFrom === 'home' ? 'Modules' : 'Accueil'}</button>
+    <h2>MON CARNET D'ERREURS</h2></div></div>`;
+  renderErrors();
+}
+function errBack() { if (errFrom === 'home' && FK !== 'general') home(); else chooser(); }
+function renderErrors() {
+  const all = errList(), list = errFilter(all).sort((a, b) => store.err[b.sid].n - store.err[a.sid].n || store.err[b.sid].ts - store.err[a.sid].ts);
+  const forms = Object.keys(FORMATIONS).filter(k => k !== 'general' && FORMATIONS[k].data);
+  const opt = (v, t, n) => `<label><input type="radio" name="ef" ${EF === v ? 'checked' : ''} onchange="EF='${v}';renderErrors()">${t} <small>${n}</small></label>`;
+  const seg = [opt('all', 'Toutes', all.length), ...(forms.length > 1 ? forms.map(k => opt(k, FORMATIONS[k].label, all.filter(q => q.f === k).length)) : []),
+    ...(forms.includes('secourisme') ? [1, 2, 3].map(d => opt('j' + d, 'J' + d, all.filter(q => q.f === 'secourisme' && q.d === d).length)) : [])].join('');
+  const rows = list.map(q => { const e = store.err[q.sid];
+    return `<details><summary><span class="ecount" title="Ratée ${e.n} fois">×${e.n}</span><span class="rt">${esc(q.title)}</span>${e.ok ? `<span class="eprog" title="Bonnes réponses d'affilée">${e.ok}/${ERR_OUT}</span>` : ''}</summary>
+      <div class="rbody"><div class="expl"><strong class="h">${ic('check')}Réponse attendue</strong>${answerHTML(q)}</div>${q.explanation ? `<div class="expl"><strong class="h">${ic('bulb')}Explication</strong>${q.explanation}</div>` : ''}${qRefs(q, q.mod)}</div></details>`; }).join('');
+  app.innerHTML = `<div class="qcard setup"><h2 class="q-title">Mon carnet d'erreurs</h2>
+    <p class="ehint">Chaque question ratée est notée ici, avec le nombre de fois où tu l'as ratée. Elle sort du carnet après <b>${ERR_OUT} bonnes réponses d'affilée</b>.</p>
+    ${all.length ? `<div class="seg" style="justify-content:center">${seg}</div>` : ''}
+    <div class="btns" style="margin-top:16px">
+      ${list.length ? `<button class="btn primary" onclick="errDrill()">${ic('redo')}Retravailler ${list.length > 1 ? `ces ${list.length} erreurs` : 'cette erreur'}</button>` : ''}
+      ${list.length ? `<button class="btn danger" onclick="errClear()">${ic('trash')}${errAsk ? 'Confirmer : tout effacer ?' : 'Effacer ces erreurs'}</button>` : ''}</div>
+    ${list.length ? `<div class="report">${rows}</div>` : `<p class="ehint" style="margin-top:20px">✨ Aucune erreur à retravailler${EF !== 'all' ? ' ici' : ''}. Les questions ratées dans les modules, les QCM et les examens blancs arrivent ici automatiquement.</p>`}</div>`;
+  scrollTo(0, 0);
+}
+function errClear() {
+  if (!errAsk) { errAsk = true; renderErrors(); errAsk = true; return; }
+  errFilter(errList()).forEach(q => delete store.err[q.sid]); save(); errAsk = false; renderErrors();
+}
+function errDrill() {
+  const qs = errFilter(errList());
+  if (!qs.length) return;
+  S = { title:"Carnet d'erreurs – " + qs.length + ' question' + (qs.length > 1 ? 's' : ''), modId:null, mode:'quiz', train:true, items:shuffle(qs), i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  render();
 }
 
 // ---------- session ----------
@@ -1200,10 +1299,16 @@ function chapterItems(qs) {
 // au moins une question par thème qui a une vidéo (si la réserve en a), le reste au hasard
 function pickChapterQs(pool, n) {
   if (!n || n >= pool.length) return pool;
-  const sh = shuffle(pool), out = new Set();
+  const sh = shuffle(pool), out = new Set(shuffle(pool.filter(q => isMistake(q.sid))).slice(0, Math.ceil(n / 4)));
   shuffle(SCHAP.filter(c => TRAIN.days.includes(c.d) && c.v.length)).forEach(c => { if (out.size < n) { const q = sh.find(q => !out.has(q) && chapOf(q) === c); if (q) out.add(q); } });
   for (const q of sh) { if (out.size >= n) break; out.add(q); }
   return [...out];
+}
+// tirage au hasard, avec environ 1 question sur 4 reprise du carnet d'erreurs (comme le CCA Slot)
+function withErrors(pool, n) {
+  if (!n || n >= pool.length) return shuffle(pool);
+  const errs = shuffle(pool.filter(q => isMistake(q.sid))).slice(0, Math.ceil(n / 4)), set = new Set(errs);
+  return shuffle([...errs, ...shuffle(pool.filter(q => !set.has(q))).slice(0, n - errs.length)]);
 }
 // vidéos du secourisme des jours choisis, dans l'ordre des modules
 function dayVideos() {
@@ -1215,7 +1320,7 @@ function startTrain() {
   if (!pool.length) return;
   try { localStorage.setItem('cca-train', JSON.stringify({ src:TRAIN.src, n:TRAIN.n, exam:TRAIN.exam, vids:TRAIN.vids })); } catch (e) {}
   const vids = dayVideos();
-  const qs = vids.length ? pickChapterQs(pool, TRAIN.n) : shuffle(pool).slice(0, TRAIN.n || pool.length);
+  const qs = vids.length ? pickChapterQs(pool, TRAIN.n) : withErrors(pool, TRAIN.n);
   const items = vids.length ? chapterItems(qs) : qs;
   const days = TRAIN.days && FK !== 'securite' ? ' ' + TRAIN.days.map(d => SDAYS[d].t).join('+') : '';
   S = { title:`${TRAIN.exam ? 'Examen blanc' : 'Entraînement'}${days} – ${vids.length ? vids.length + ' vidéos + ' : ''}${qs.length} questions`, modId:null, mode:'quiz', exam:TRAIN.exam, train:true,
@@ -1453,7 +1558,10 @@ function check(q) {
   }
   S.answered = true; S.res[S.i] = ok;
   const rv = Object.values(S.res); S.nq = rv.length; S.score = rv.filter(Boolean).length;
+  const had = isMistake(q.sid);
   record(q.sid, ok);
+  if (!ok && !had) S.eNew = (S.eNew || 0) + 1;
+  if (ok && had && !isMistake(q.sid)) S.eOut = (S.eOut || 0) + 1;
   topbar();
   // comme sur le site : carte « Bonne / Mauvaise réponse » + explication, juste sous l'énoncé
   document.getElementById('fbtop').innerHTML = `<div class="fbcard"><div class="feedback ${ok ? 'ok' : 'ko'}">${ic(ok ? 'check' : 'x')}${ok ? 'Bonne réponse' : 'Mauvaise réponse'}</div>` +
@@ -1478,7 +1586,7 @@ function examFinish() {
   topbar();
   const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
   const mins = Math.max(1, Math.round((Date.now() - (S.t0 || Date.now())) / 60000));
-  const skipped = S.items.length - S.nq, wrong = S.items.filter(q => isQ(q) && isMistake(q.sid)).length;
+  const skipped = S.items.length - S.nq, wrong = S.items.filter((q, i) => isQ(q) && S.res[i] === false).length;
   const rows = S.items.map((q, i) => {
     const r = S.review[i];
     if (!r) return `<details data-ok="0"><summary><span class="rk ko">${ic('x')}</span><span class="rt">${i + 1}. ${esc(q.title)}</span><span class="chip">non répondue</span></summary></details>`;
@@ -1490,9 +1598,10 @@ function examFinish() {
       <div><span>Temps passé</span><b>${mins}m</b></div>
       <div><span>Mon score</span>${pct != null ? `<div class="big-ring">${ring(pct, 120, 10, pctColor(pct))}<b>${pct} %</b></div>` : '<b>–</b>'}</div>
     </div>
-    <p>${S.score} / ${S.items.length} bonnes réponses${skipped ? ` · ${skipped} non répondue${skipped > 1 ? 's' : ''}` : ''}</p>
+    <p>${S.score} / ${S.items.length} bonnes réponses${skipped ? ` · ${skipped} non répondue${skipped > 1 ? 's' : ''}` : ''}</p>${errNote()}
     <div class="btns">
       ${wrong ? `<button class="btn primary" onclick="redoWrong()">${ic('redo')}${wrong > 1 ? `Refaire mes ${wrong} erreurs` : 'Refaire mon erreur'}</button>` : ''}
+      ${errCount() ? `<button class="btn" onclick="openErrors()">${ic('flag')}Mon carnet d'erreurs (${errCount()})</button>` : ''}
       <button class="btn" onclick="trainSetup()">${ic('target')}Nouvel entraînement</button>
       <button class="btn" onclick="home()">${ic('back')}Retour vers la formation</button></div>
     <div class="report-bar"><span class="seg"><label><input type="radio" name="rf" checked onchange="filterReport(false)">Toutes les questions</label><label><input type="radio" name="rf" onchange="filterReport(true)">Seulement mes erreurs</label></span></div>
@@ -1506,7 +1615,7 @@ function finish() {
   topbar();
   const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
   if (S.mode === 'quiz' && S.modId && pct != null) { store.runs[S.modId] = Math.max(store.runs[S.modId] ?? 0, pct); save(); }
-  const wrong = S.items.filter(q => isQ(q) && isMistake(q.sid)).length;
+  const wrong = S.items.filter((q, i) => isQ(q) && S.res[i] === false).length;
   // page de fin calquée sur celle du site : « Vous avez terminé le module … », temps passé, score
   const m = S.modId ? mod(S.modId) : null;
   const ids = DATA.modules.map(x => x.id), nextId = m ? ids[ids.indexOf(m.id) + 1] : null;
@@ -1518,15 +1627,16 @@ function finish() {
       <div><span>Temps passé dans le module</span><b>${mins}m</b></div>
       <div><span>Mon score</span>${pct != null ? `<div class="big-ring">${ring(pct, 120, 10, pctColor(pct))}<b>${pct} %</b></div>` : '<b>–</b>'}</div>
     </div>
-    <p>${pct != null ? `${S.score} / ${S.nq} bonnes réponses${m && m.assessment ? (pct >= 90 ? ' · seuil de 90 % atteint' : ' · 90 % requis') : ''}` : 'Aucune question répondue.'}</p>
+    <p>${pct != null ? `${S.score} / ${S.nq} bonnes réponses${m && m.assessment ? (pct >= 90 ? ' · seuil de 90 % atteint' : ' · 90 % requis') : ''}` : 'Aucune question répondue.'}</p>${errNote()}
     <div class="btns">
       ${nextBtn}
       ${wrong ? `<button class="btn ${nextBtn ? '' : 'primary'}" onclick="redoWrong()">${ic('redo')}${wrong > 1 ? `Refaire mes ${wrong} erreurs` : 'Refaire mon erreur'}</button>` : ''}
+      ${errCount() ? `<button class="btn" onclick="openErrors()">${ic('flag')}Mon carnet d'erreurs (${errCount()})</button>` : ''}
       <button class="btn" onclick="${S.mode === 'quiz' ? 'restart()' : `startQuiz(${S.modId})`}">${ic(S.mode === 'quiz' ? 'shuffle' : 'play')}${S.mode === 'quiz' ? 'Recommencer' : 'Faire le quiz'}</button>
       <button class="btn" onclick="home()">${ic('back')}Retour vers la formation</button></div></div>`;
   scrollTo(0, 0);
 }
-function redoWrong() { const qs = S.items.filter(q => isQ(q) && isMistake(q.sid)); S = { ...S, title:S.title.replace(/ – erreurs$/, '') + ' – erreurs', modId:null, mode:'quiz', items:shuffle(qs), i:0, score:0, nq:0, res:{}, review:{}, done:false, t0:Date.now() }; render(); }
+function redoWrong() { const qs = S.items.filter((q, i) => isQ(q) && S.res[i] === false); S = { ...S, title:S.title.replace(/ – erreurs$/, '') + ' – erreurs', modId:null, mode:'quiz', items:shuffle(qs), i:0, score:0, nq:0, res:{}, review:{}, done:false, t0:Date.now() }; render(); }
 function restart() { S = { ...S, items:shuffle(S.items), i:0, score:0, nq:0, res:{}, review:{}, done:false, t0:Date.now() }; render(); }
 document.addEventListener('click', e => { if (S && innerWidth <= 900 && sideOpen && e.target === document.body) setSide(false); });
 addEventListener('resize', () => { if (S) document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px'); });
@@ -1559,7 +1669,7 @@ addEventListener('popstate', () => {
   POP = true; setTimeout(() => { POP = false; }, 300);
   appBack();
   if (!atRoot()) history.pushState({ trap: 1 }, '', location.href);
-  else if (location.hash) history.replaceState(null, '', location.pathname);
+  else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
 });
 // retour au menu par un bouton du site : on retire le piège pour qu'un seul « retour » ferme ensuite l'appli
 function dropTrap() { if (history.state && history.state.trap) { POP = true; setTimeout(() => { POP = false; }, 300); history.back(); } }
@@ -1570,6 +1680,7 @@ addEventListener('hashchange', () => { if (POP) return; const k = location.hash.
 const startKey = location.hash.slice(1);
 if (startKey === 'videos') openVideos(); else if (FORMATIONS[startKey] && FORMATIONS[startKey].data) openFormation(startKey); else chooser();
 navTrap();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 <script>
 // Appuis accidentels au défilement (téléphone) : un toucher qui arrête un défilement en cours, ou un doigt qui a
