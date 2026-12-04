@@ -528,7 +528,10 @@ function stepDay(modId, sid) {
 // nombre de questions d'un jour (modules + manuel), sans changer de formation
 function sDayCount(d) {
   const mq = (window.MODULES_SECOURISME || { modules:[] }).modules.reduce((n, m) => n + m.steps.filter(x => isQ(x) && stepDay(m.id, x.sid) === d).length, 0);
-  return mq + ((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d).length;
+  const n = mq + ((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d).length;
+  // moins les doublons du même jour
+  const all = [...(window.MODULES_SECOURISME || { modules:[] }).modules.flatMap(m => m.steps.filter(x => isQ(x) && stepDay(m.id, x.sid) === d)), ...((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d)];
+  return n - (all.length - dedupQ(all).length);
 }
 // questions du manuel : jour d'après la page citée (PDF 43-71 = J1, 72-95 = J2, 96 et + = J3)
 function coursDay(q) {
@@ -541,7 +544,14 @@ function coursDay(q) {
 const allQ = () => DATA.modules.flatMap(m => { let v = null; return m.steps.map(s => { if (s.type === 'video') v = s.sid; return isQ(s) ? {...s, mod:m.id, d:stepDay(m.id, s.sid), vsid:v} : null; }).filter(Boolean); });
 // questions rédigées à partir du manuel (questions-cours.js), chacune avec sa citation vérifiée (cref)
 const coursQ = () => { const C = window.QUESTIONS_COURS || {}; return (FK === 'general' ? [...(C.securite || []), ...(C.secourisme || [])] : C[FK] || []).map(q => ({...q, d:coursDay(q)})); };
-const everyQ = () => [...allQ(), ...coursQ()];
+// ---- questions en double (même question dans 2 modules, ou dans un module et dans le cours) : on n'en garde qu'une ----
+// [gardée, retirée] : la seconde n'est retirée que si la première est aussi dans la liste
+const QDUP = new Map([["48495", "1793"], ["48479", "1803"], ["45821", "1759"], ["45805", "1818"], ["48468", "1836"], ["45846", "p:3-182"], ["45748", "p:1-089"], ["c:m-pec-04", "p:1-002"], ["c:m-pou-05", "p:1-010"], ["c:m-ta-02", "p:1-012"], ["c:m-ext-05", "p:1-023"], ["c:m-pls-02", "p:1-035"], ["c:m-pls-03", "p:1-039"], ["c:m-obs-04", "p:1-048"], ["c:m-acr-02", "p:1-057"], ["c:m-acr-03", "p:1-058"], ["c:m-tps-03", "p:2-093"], ["c:m-pla-01", "p:2-116"], ["c:m-pla-04", "p:2-115"], ["c:m-gar-01", "p:2-129"], ["c:m-gar-04", "p:2-130"], ["c:m-bru-03", "p:2-142"], ["c:m-fra-07", "p:2-159"], ["c:m-obs-06", "p:1-051"], ["c:m-obs-08", "p:1-055"], ["c:m-pls-05", "p:1-041"], ["c:m-rcp-07", "p:1-079"], ["c:m-gan-01", "p:2-103"], ["c:m-rcp-05", "p:1-064"], ["c:m-hem-01", "p:2-121"], ["c:m-fra-02", "p:2-153"], ["c:m-dsa-02", "p:1-067"], ["c:m-dsa-03", "p:1-068"], ["c:m-enf-03", "p:1-083"], ["c:m-ce-05", "p:2-109"], ["c:m-fra-15", "p:3-184"], ["c:m-tps-01", "p:2-091"], ["c:m-ce-04", "p:2-110"], ["c:m-bru-05", "p:2-148"], ["c:m-nrs-01", "p:1-084"], ["c:m-ce-01", "p:2-106"], ["c:m-ce-03", "p:2-108"], ["c:m-gar-02", "p:2-131"], ["c:m-fra-11", "p:3-171"], ["48740", "48892"], ["49324", "c:s-sky-02"], ["48808", "c:s-ext-04"], ["48728", "c:s-hac-02"], ["48950", "c:s-app-02"]].map(([k, r]) => [r, k]));
+function dedupQ(list) {
+  const ids = new Set(list.map(q => String(q.sid))), seen = new Set();
+  return list.filter(q => { const id = String(q.sid); if (seen.has(id)) return false; seen.add(id); const k = QDUP.get(id); return !(k && ids.has(k)); });
+}
+const everyQ = () => dedupQ([...allQ(), ...coursQ()]);
 const mod = id => DATA.modules.find(m => m.id == id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -638,7 +648,7 @@ function chooser() {
     <h1>Que veux-tu réviser ?</h1>
     <p>Choisis une formation</p></div></header>`;
   // menu principal en 3 encadrés : Modules / Cours / Entraînement (colonne gauche = sécurité, droite = secourisme)
-  const G = FORMATIONS.general, nG = G ? G.data.modules.reduce((a, m) => a + m.steps.filter(isQ).length, 0) + Object.values(window.QUESTIONS_COURS || {}).reduce((a, l) => a + l.length, 0) : 0;
+  const G = FORMATIONS.general, nG = G ? dedupQ([...G.data.modules.flatMap(m => m.steps.filter(isQ)), ...Object.values(window.QUESTIONS_COURS || {}).flat()]).length : 0;
   const forms = Object.entries(FORMATIONS).filter(([, f]) => !f.hidden);
   const card = (onclick, icCls, icn, title, sub, extra = '') => `<button class="action cours-pick ${extra}" onclick="${onclick}"><span class="ic ${icCls}">${ic(icn)}</span><span><b>${title}</b><span>${sub}</span></span></button>`;
   const modules = forms.map(([k, f]) => {
@@ -650,7 +660,7 @@ function chooser() {
   const cours = (hasCours(3) ? card(`openCours(3,null,null,'Manuel CCA PRATIQUE')`, 'blue', 'book', 'Manuel CCA PRATIQUE', `Sécurité et secourisme · ${COURS.docs['3-manuel'].pages.length} pages`) : '') + [[1, 'recap', 'Fiches récap secourisme', 'Les fiches de l\'école, un geste par fiche', 'red'], [2, 'fiche', 'Fiches de révision Enzo', 'Fiches 0 à 17 · sécurité et secourisme', 'amber']]
     .filter(([id]) => hasCours(id)).map(([id, kind, t, s, col]) => card(`openCours(${id},null,null,'${t.replace(/'/g, "\\'")}')`, col, KIND_IC[kind], t, `${s} · ${COURS.docs[COURS.mods[id][0]].pages.length} pages`, kind === 'fiche' ? 'wide' : '')).join('');
   const train = forms.map(([k, f]) => {
-    const d = f.data, n = d ? d.modules.reduce((a, m) => a + m.steps.filter(isQ).length, 0) + ((window.QUESTIONS_COURS || {})[k] || []).length : 0;
+    const d = f.data, n = d ? dedupQ([...d.modules.flatMap(m => m.steps.filter(isQ)), ...((window.QUESTIONS_COURS || {})[k] || [])]).length : 0;
     return d ? card(`openFormation('${k}');trainSetup(true)`, 'amber', 'target', `Entraînement ${f.label}`, `${n} questions · mode révision ou examen`, 'train') : '';
   }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
   const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
@@ -1065,7 +1075,7 @@ try { TRAIN = { ...TRAIN, ...JSON.parse(localStorage.getItem('cca-train')) || {}
 // raccourci du menu : QCM du secourisme d'un seul jour
 function trainDay(d) { openFormation('secourisme'); TRAIN.mods = null; TRAIN.days = [d]; trainSetup(true); }
 function trainPool() {
-  const src = TRAIN.src === 'cours' ? coursQ() : TRAIN.src === 'modules' ? allQ() : everyQ();
+  const src = dedupQ(TRAIN.src === 'cours' ? coursQ() : TRAIN.src === 'modules' ? allQ() : everyQ());
   const byMod = TRAIN.mods ? src.filter(q => TRAIN.mods.includes(q.mod)) : src;
   // jours : ne filtre que les questions du secourisme (celles de la sécurité n'ont pas de jour)
   return TRAIN.days ? byMod.filter(q => !q.d || TRAIN.days.includes(q.d)) : byMod;
