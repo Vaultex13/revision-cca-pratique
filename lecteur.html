@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lecteur</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}p{color:#fff;font:15px system-ui;text-align:center;margin-top:40vh}</style>
+</head><body>
+<script>
+// Petit lecteur YouTube pour les versions du site ouvertes depuis un fichier (file://).
+// YouTube refuse son lecteur sur une page sans adresse web : celle-ci en a une, et relaie les messages du lecteur.
+(function () {
+  var q = new URLSearchParams(location.search), v = q.get('v') || '';
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(v)) { document.body.innerHTML = '<p>Vidéo introuvable.</p>'; return; }
+  var p = new URLSearchParams({ rel: '0', playsinline: '1' });
+  if (q.get('autoplay') === '1') p.set('autoplay', '1');
+  if (q.get('enablejsapi') === '1') { p.set('enablejsapi', '1'); p.set('origin', location.origin); }
+  var f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + v + '?' + p.toString();
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.title = 'Vidéo';
+  document.body.appendChild(f);
+  // relais des messages entre la page qui affiche ce lecteur et YouTube (suivi « vidéo vue »)
+  addEventListener('message', function (e) {
+    if (e.source === parent && parent !== window) f.contentWindow && f.contentWindow.postMessage(e.data, '*');
+    else if (e.source === f.contentWindow && parent !== window) parent.postMessage(e.data, '*');
+  });
+})();
+</script>
+</body></html>
