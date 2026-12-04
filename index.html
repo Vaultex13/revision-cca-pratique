@@ -37,8 +37,8 @@
 /* ----- image de fond (paysage = PC, portrait = téléphone) ----- */
 :root{--bg-blur:2px;--veil:rgba(8,13,22,.26);--glass:rgba(22,31,45,.42);--glass2:rgba(255,255,255,.07)}
 .hero .stat{background:rgba(10,18,32,.3)!important}
-#bgimg{position:fixed;inset:0;z-index:-2;background:#0c121c url("media/bg-avion.png") center/cover no-repeat;filter:blur(var(--bg-blur));transform:scale(1.06)}
-@media (orientation:portrait){#bgimg{background-image:url("media/bg-mobile.png");background-position:center 40%}}
+#bgimg{position:fixed;inset:0;z-index:-2;background:#0c121c var(--bgpc,url("media/bg-avion.png")) center/cover no-repeat;filter:blur(var(--bg-blur));transform:scale(1.06)}
+@media (orientation:portrait){#bgimg{background-image:var(--bgtel,url("media/bg-mobile.png"));background-position:center 40%}}
 #veil{position:fixed;inset:0;z-index:-1;background:var(--veil)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -149,6 +149,9 @@ main.narrow{max-width:820px}
 .report summary .rt{flex:1;min-width:0}
 .report .rbody{padding:4px 16px 14px;border-top:1px solid var(--line)}
 /* carnet d'erreurs */
+.mbox.resume{grid-column:1/-1}.resume-in{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.resume-in .action{flex:1 1 240px}.resume-in>.btn{align-self:center}
+.actions+.mbox.resume,.mbox.resume+.actions{margin-top:14px}
+.chip.catch{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .ecount{flex:none;min-width:34px;text-align:center;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--kobg);color:var(--ko)}
 .eprog{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .eans{margin:6px 0 10px;padding-left:22px}.eans li{margin:3px 0}
@@ -482,7 +485,19 @@ button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
 </style>
 </head>
 <body>
-<div id="bgimg" aria-hidden="true"></div><div id="veil" aria-hidden="true"></div>
+<div id="bgimg" aria-hidden="true"></div>
+<script>
+// fond tiré au hasard à chaque ouverture ; poids = chances d'apparaître (militaire plus souvent que civil)
+(function () {
+  var B = [[0, 1], [1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]; // 0 : avion d'origine · 1 : ravitaillement · 2 : A400M · 3 : Canadair · 4 : 747 · 5 : A380
+  var t = 0; B.forEach(function (b) { t += b[1]; });
+  var r = Math.random() * t, k = 0; for (var i = 0; i < B.length; i++) { r -= B[i][1]; if (r <= 0) { k = B[i][0]; break; } }
+  if (!k) return;
+  var el = document.getElementById('bgimg');
+  el.style.setProperty('--bgpc', 'url("media/bg/bg' + k + '-pc.webp")');
+  el.style.setProperty('--bgtel', 'url("media/bg/bg' + k + '-tel.webp")');
+})();
+</script><div id="veil" aria-hidden="true"></div>
 <div id="bar"></div>
 <div class="layout"><aside id="side" aria-label="Étapes"></aside><main id="app"></main></div>
 <!-- ?v= : force le navigateur à recharger les données après une mise à jour -->
@@ -691,7 +706,7 @@ function chooser() {
   const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
   const vl = videoList(), vOn = vl.filter(vAvail).length, vSeen = vl.filter(v => (store.v || {})[v.video]).length;
   const videos = vl.length ? card(`openVideos()`, 'blue', 'pcircle', 'Vidéo', `${vl.length} vidéos · ${VGROUPS.length} thèmes${vOn < vl.length ? ` · ${vOn} en ligne` : ''}${vSeen ? ` · ${vSeen} vues` : ''}`, 'wide') : '';
-  app.innerHTML = APP ? `<div class="menu">${box('pcircle', 'Vidéos', videos)}${box('shield', 'Modules', modules)}${box('target', 'Entraînement', train + train2)}</div>` : `<div class="menu">${box('shield', 'Modules', modules)}${box('book', 'Cours', cours)}${box('pcircle', 'Vidéos', videos)}${box('target', 'Entraînement', train + train2)}</div>
+  app.innerHTML = APP ? `<div class="menu">${resumeCard()}${box('pcircle', 'Vidéos', videos)}${box('shield', 'Modules', modules)}${box('target', 'Entraînement', train + train2)}</div>` : `<div class="menu">${resumeCard()}${box('shield', 'Modules', modules)}${box('book', 'Cours', cours)}${box('pcircle', 'Vidéos', videos)}${box('target', 'Entraînement', train + train2)}</div>
     <div class="foot">Usage personnel · contenu Aeroschool · progression enregistrée dans ce navigateur</div>`;
   restoreScroll('menu');
 }
@@ -917,7 +932,7 @@ function home() {
       <div class="stat"><b>${mist}</b><span>erreur${mist > 1 ? 's' : ''} à revoir</span></div>
       <div class="stat"><b>${good}</b><span>maîtrisées</span></div>
     </div></div></header>`;
-  let h = `<div class="actions" style="grid-template-columns:1fr">
+  let h = resumeCard() + `<div class="actions" style="grid-template-columns:1fr">
     <button class="action" onclick="openErrors('${FK}')"><span class="ic red">${ic('flag')}</span><span><b>Mon carnet d'erreurs</b><span>${mist ? mist + ' question' + (mist > 1 ? 's' : '') + ' à retravailler' : 'Aucune erreur pour l\'instant'}</span></span></button>
   </div>
   <div class="section-title"><h3>Modules</h3><a href="#" onclick="settings();return false">${ic('gear')} Paramètres</a></div><div class="grid">`;
@@ -1149,7 +1164,8 @@ function errClear() {
 function errDrill() {
   const qs = errFilter(errList());
   if (!qs.length) return;
-  S = { title:"Carnet d'erreurs – " + qs.length + ' question' + (qs.length > 1 ? 's' : ''), modId:null, mode:'quiz', train:true, items:shuffle(qs), i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  const items = shuffle(qs).map(q => { const t = Math.random() < .5 && twinOf(q.sid); return t ? { ...t, twinOf:String(q.sid) } : q; });
+  S = { title:"Carnet d'erreurs – " + qs.length + ' question' + (qs.length > 1 ? 's' : ''), modId:null, mode:'quiz', train:true, items, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
   render();
 }
 
@@ -1417,7 +1433,7 @@ function askQuit() {
   box.innerHTML = `<div class="quit-card" role="alertdialog" aria-modal="true" aria-labelledby="quit-t">
     <span class="ic red">${ic('flag')}</span>
     <h3 id="quit-t">Quitter ${S.exam ? "l'examen" : S.mode === 'course' ? 'le module' : 'le questionnaire'} ?</h3>
-    <p>${answered ? `Tu as répondu à ${answered} question${answered > 1 ? 's' : ''}. ` : ''}Les réponses déjà validées restent enregistrées, mais ${S.exam ? "l'examen ne sera pas noté et sa correction sera perdue" : 'cette session ne pourra pas être reprise'}.</p>
+    <p>${answered ? `Tu as répondu à ${answered} question${answered > 1 ? 's' : ''}. ` : ''}Ta progression est gardée : tu pourras reprendre là où tu en es depuis l'accueil (« Reprendre où tu en étais »).</p>
     <div class="quit-btns"><button class="btn" id="quit-no">${ic('play')}Non, reprendre</button><button class="btn danger" onclick="quitNow()">${ic('back')}Oui, quitter</button></div></div>`;
   box.addEventListener('click', e => { if (e.target === box) closeQuit(); });
   document.body.appendChild(box);
@@ -1443,6 +1459,77 @@ function quitNow() { closeQuit(); closeCours(); S = null; chooser(); }
 // bouton « Continuer » du haut, comme sur le site : valide la question ou passe à l'étape suivante
 function mainAction() { const b = document.getElementById('check'); if (b) b.click(); else next(); }
 function next() { S.i++; render(); }
+// ---------- reprise d'une série interrompue (fermeture de l'appli, retour, coupure) ----------
+// La série en cours est enregistrée à chaque étape ; une seule à la fois (la dernière commencée).
+const RKEY = 'cca-resume' + (APP ? '-' + APP : '');
+let resumeT = null;
+function saveSession() {
+  clearTimeout(resumeT);
+  if (!S || S.done || S.i >= S.items.length) return;
+  const snap = { fk:FK, at:Date.now(), S };
+  resumeT = setTimeout(() => { try { localStorage.setItem(RKEY, JSON.stringify(snap)); } catch (e) {} }, 120);
+}
+function dropSession() { clearTimeout(resumeT); try { localStorage.removeItem(RKEY); } catch (e) {} }
+function getSession() {
+  try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r && r.S && r.S.items && r.S.items.length && FORMATIONS[r.fk] && FORMATIONS[r.fk].data) return r; } catch (e) {}
+  return null;
+}
+function resumeSession() {
+  const r = getSession(); if (!r) return;
+  closeCours(); setFormation(r.fk);
+  S = r.S; S.done = false;
+  S.t0 = (S.t0 || r.at) + (Date.now() - r.at); // le temps passé hors de l'appli ne compte pas
+  // question déjà validée au moment de la coupure : on repart à la suivante
+  if (S.res && S.res[S.i] !== undefined && !S.exam) S.i++;
+  if (S.exam && S.review && S.review[S.i]) S.i++;
+  render();
+}
+function abandonSession() { dropSession(); if (FK) home(); else chooser(); }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+// ---------- questions jumelles : même fait, autre formulation (paires de QDUP dont l'énoncé diffère) ----------
+// Le tirage normal n'en garde qu'une ; si on rate l'une, l'autre revient plus loin dans la même partie (« Rattrapage »).
+let TWINS = null;
+const qnorm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^\s*\d+\s*[-.)]\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function twinOf(sid) {
+  if (!TWINS) {
+    TWINS = new Map(); const K = knownQ();
+    for (const [d, k] of QDUP) { const a = K.get(k), b = K.get(d); if (!a || !b || qnorm(a.title) === qnorm(b.title)) continue;
+      (TWINS.get(k) || TWINS.set(k, []).get(k)).push(b); (TWINS.get(d) || TWINS.set(d, []).get(d)).push(a); }
+  }
+  const l = TWINS.get(String(sid)); return l && l.length ? l[Math.floor(Math.random() * l.length)] : null;
+}
+// question ratée : sa jumelle est insérée 2 questions plus loin, sans sortir du bloc de la vidéo en cours
+function addCatchUp(q) {
+  if (S.exam || S.mode !== 'quiz' || q.twinOf) return;
+  const t = twinOf(q.sid); if (!t) return;
+  if (S.items.some(x => String(x.sid) === String(t.sid))) return;
+  let end = S.items.length;
+  for (let k = S.i + 1; k < S.items.length; k++) if (!isQ(S.items[k])) { end = k; break; }
+  const pos = Math.min(S.i + 3, end);
+  S.items.splice(pos, 0, { ...t, twinOf:String(q.sid), catchUp:true });
+  // réponses déjà données plus loin (retour en arrière) : on décale leurs positions
+  for (const key of ['res', 'review']) { const o = S[key]; if (!o) continue; const n = {};
+    Object.keys(o).forEach(k => { n[+k >= pos ? +k + 1 : k] = o[k]; }); S[key] = n; }
+}
+// réponse à une jumelle : elle compte aussi pour l'erreur d'origine dans le carnet
+function creditTwin(q, ok) {
+  if (!q.twinOf) return;
+  const e = store.err[q.twinOf]; if (!e) return;
+  if (ok) { if (++e.ok >= ERR_OUT) delete store.err[q.twinOf]; }
+  else { e.n++; e.ok = 0; e.ts = Date.now(); }
+  save();
+}
+// encadré « Reprendre » (menu principal et accueil d'une formation)
+function resumeCard() {
+  const r = getSession(); if (!r) return '';
+  const T = r.S, nq = T.items.filter(isQ).length, done = Object.keys(T.res || {}).length;
+  const what = T.mode === 'course' ? `étape ${Math.min(T.i + 1, T.items.length)} sur ${T.items.length}` : `${done} question${done > 1 ? 's' : ''} répondue${done > 1 ? 's' : ''} sur ${nq}`;
+  return `<section class="mbox resume"><h3>${ic('play')}Reprendre où tu en étais</h3>
+    <div class="resume-in"><button class="action cours-pick wide" onclick="resumeSession()"><span class="ic amber">${ic('play')}</span><span><b>${esc(T.title)}</b><span>${what}${T.exam ? ' · examen blanc' : ''} · ${ago(r.at)}</span></span></button>
+    <button class="btn" onclick="abandonSession()">${ic('trash')}Abandonner</button></div></section>`;
+}
+// chaque affichage d'étape et chaque réponse validée sont enregistrés
+{ const r0 = render, c0 = check; render = function () { r0.apply(this, arguments); saveSession(); }; check = function () { const v = c0.apply(this, arguments); saveSession(); return v; }; }
 function prev() { if (S.i) { S.i--; render(); } }
 
 // ---------- questions ----------
@@ -1450,7 +1537,7 @@ function head(q) {
   const [icn, lab] = TYPE_LABEL[q.type];
   const m = S.mode === 'quiz' && q.mod && !S.modId ? `<span>· ${esc(mod(q.mod).name)}</span>` : '';
   const wasKo = isMistake(q.sid) ? '<span class="chip ko">ratée la dernière fois</span>' : '';
-  const src = q.source === 'cours' ? '<span class="chip cours">Question du cours</span>' : '';
+  const src = q.catchUp ? '<span class="chip catch">Rattrapage</span>' : q.twinOf ? '<span class="chip catch">Autre formulation</span>' : q.source === 'cours' ? '<span class="chip cours">Question du cours</span>' : '';
   return `<div class="kicker"><span class="type">${ic(icn)}${lab}</span>${m}${src}${wasKo}</div>
     <h2 class="q-title">${esc(q.title)}</h2>${q.description ? `<div class="desc">${q.description}</div>` : ''}<div id="fbtop"></div>`;
 }
@@ -1562,6 +1649,8 @@ function check(q) {
   record(q.sid, ok);
   if (!ok && !had) S.eNew = (S.eNew || 0) + 1;
   if (ok && had && !isMistake(q.sid)) S.eOut = (S.eOut || 0) + 1;
+  if (q.twinOf) { const hadO = isMistake(q.twinOf); creditTwin(q, ok); if (hadO && !isMistake(q.twinOf)) S.eOut = (S.eOut || 0) + 1; }
+  if (!ok) addCatchUp(q);
   topbar();
   // comme sur le site : carte « Bonne / Mauvaise réponse » + explication, juste sous l'énoncé
   document.getElementById('fbtop').innerHTML = `<div class="fbcard"><div class="feedback ${ok ? 'ok' : 'ko'}">${ic(ok ? 'check' : 'x')}${ok ? 'Bonne réponse' : 'Mauvaise réponse'}</div>` +
@@ -1582,7 +1671,7 @@ function check(q) {
 
 // fin d'un examen blanc : score + correction détaillée de chaque question (réponse donnée, attendue, explication, manuel)
 function examFinish() {
-  S.done = true;
+  S.done = true; dropSession();
   topbar();
   const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
   const mins = Math.max(1, Math.round((Date.now() - (S.t0 || Date.now())) / 60000));
@@ -1612,6 +1701,7 @@ function filterReport(errOnly) { app.querySelectorAll('.report details').forEach
 
 function finish() {
   if (S.exam) return examFinish();
+  dropSession();
   topbar();
   const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
   if (S.mode === 'quiz' && S.modId && pct != null) { store.runs[S.modId] = Math.max(store.runs[S.modId] ?? 0, pct); save(); }
