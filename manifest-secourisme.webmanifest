@@ -1,0 +1,24 @@
+{
+  "id": "./secourisme.html",
+  "name": "CCA Secourisme",
+  "short_name": "CCA Secourisme",
+  "description": "Révision secourisme du CCA pratique : vidéos, modules, QCM",
+  "lang": "fr",
+  "start_url": "./secourisme.html",
+  "scope": "./secourisme.html",
+  "display": "standalone",
+  "background_color": "#0c121c",
+  "theme_color": "#0c121c",
+  "icons": [
+    {
+      "src": "media/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "media/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

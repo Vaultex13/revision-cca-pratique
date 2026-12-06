@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+// versions « app » installables : secourisme.html et securite.html (copies de ce fichier, à côté de lui)
+window.APP_PATH = (location.pathname.match(/\/(secourisme|securite)\.html$/) || [])[1] || null;
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Révision CCA PRATIQUE</title>
+<meta name="description" content="Révision sécurité et secourisme : modules, quiz, cours">
+<meta name="theme-color" content="#0c121c">
+<link rel="icon" href="media/logo.svg" type="image/svg+xml">
+<link rel="icon" href="media/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<script>document.write('<link rel="manifest" href="' + (window.APP_PATH ? 'manifest-' + window.APP_PATH + '.webmanifest' : 'manifest.webmanifest') + '">');</script>
+<meta name="apple-mobile-web-app-title" content="CCA PRATIQUE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- aperçu quand on partage le lien (WhatsApp, Messenger, SMS…) : adresses absolues obligatoires -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Révision CCA PRATIQUE">
+<meta property="og:description" content="Sécurité · Secourisme — modules, quiz, cours">
+<meta property="og:url" content="https://vaultex13.github.io/revision-cca-pratique/">
+<meta property="og:image" content="https://vaultex13.github.io/revision-cca-pratique/media/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* un seul thème (sombre), quel que soit le réglage clair/sombre de l'appareil */
+:root{
+  color-scheme:dark;
+  --bg:#0c121c;--bg2:#121a27;--card:#161f2d;--ink:#ffffff;--mute:#dbe2ec;--line:#263247;
+  --brand:#a9c3ff;--brand2:#5d8ef0;--accent:#f0b75a;--sky1:#0a1630;--sky2:#1b3c78;
+  --ok:#4cc38a;--okbg:#12301f;--ko:#ff7d70;--kobg:#3a1a18;--warn:#f0b75a;--warnbg:#36280f;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --radius:16px;
+}
+/* ----- image de fond (paysage = PC, portrait = téléphone) ----- */
+:root{--bg-blur:0px;--veil:rgba(8,13,22,.26);--glass:rgba(22,31,45,.42);--glass2:rgba(255,255,255,.07)}
+.hero .stat{background:rgba(10,18,32,.3)!important}
+#bgimg{position:fixed;inset:0;z-index:-2;background:#0c121c var(--bgpc,url("media/bg-avion.png")) center/cover no-repeat;filter:blur(var(--bg-blur))}
+@media (orientation:portrait){#bgimg{background-image:var(--bgtel,url("media/bg-mobile.png"));background-position:center 40%}}
+#veil{position:fixed;inset:0;z-index:-1;background:var(--veil)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html{background:var(--bg)}
+/* ----- « Liquid Glass » façon Apple -----
+   1) verre clair : peu de flou, saturation forte (le flou seul « salit » les couleurs), teinte très légère
+   2) liseré spéculaire : bord lumineux en haut à gauche, reflet plus faible en bas à droite (::after masqué en anneau)
+   3) relief : ombre interne claire sur le bord haut, sombre sur le bord bas, ombre portée douce
+   4) réfraction des bords (Chrome/Edge seulement) : filtre SVG de déplacement généré par taille de boîte (script lgInit) */
+:root{--lg-tint:rgba(14,20,32,.3);--lg-blur:4px;--lg-rim:rgba(255,255,255,.62);--lg-rim2:rgba(255,255,255,.26)}
+.mbox,.action,.mod,.qcard,.cchap,.hero .stat,body.session #side{
+  --lg-bf:blur(var(--lg-blur)) saturate(190%) brightness(1.08);
+  background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),var(--lg-tint)!important;
+  backdrop-filter:var(--lg-bf)!important;-webkit-backdrop-filter:var(--lg-bf)!important;
+  border-color:transparent!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(0,0,0,.18),inset 0 0 22px rgba(255,255,255,.05),0 12px 32px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2)!important}
+.mbox,.action,.mod,.qcard,.cchap,.hero .stat{position:relative}
+.mbox::after,.action::after,.mod::after,.qcard::after,.cchap::after,.hero .stat::after,body.session #side::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.3px;pointer-events:none;z-index:3;
+  background:linear-gradient(135deg,var(--lg-rim) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 45%,rgba(255,255,255,0) 58%,rgba(255,255,255,.1) 78%,var(--lg-rim2) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body.session #side::after{position:fixed;inset:auto;display:none}
+/* carte contenant une vidéo ou un PDF : pas d'effet verre (sur Android, il floutait la vidéo elle-même) */
+.qcard.media{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(14,20,32,.86)!important}
+/* dès qu'une vidéo/PDF est affiché : aucun flou nulle part (Android floutait l'iframe) */
+body.has-frame :is(*,#_),body:has(iframe) :is(*,#_){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.has-frame #vplay,body:has(iframe) #vplay{background:rgba(5,10,20,.92)}
+.action:hover:not(:disabled),.mod:hover,.cchap:hover{background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),var(--lg-tint)!important}
+.action.train{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),inset 0 1px 1px rgba(255,255,255,.28),0 12px 32px rgba(0,0,0,.28)!important}
+.topbar{background:linear-gradient(135deg,rgba(15,35,71,.72),rgba(36,83,158,.55))!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero{background:transparent!important;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.hero::after{display:none}
+.hero .stat{background:rgba(10,18,32,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.section-title h3{text-shadow:0 1px 8px var(--veil)}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+a{color:var(--brand2)}
+button{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ----- bandeau ----- */
+.hero{background:linear-gradient(135deg,var(--sky1),var(--sky2));color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 65%);pointer-events:none}
+.hero-in{max-width:960px;margin:0 auto;padding:22px 16px 26px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px;opacity:.95}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.hero h1{font-size:clamp(22px,4vw,30px);margin:14px 0 4px;line-height:1.2}
+.hero p{margin:0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:12.5px}
+@media (max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+/* barre de session */
+.topbar{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--sky1),var(--sky2));color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.topbar-in{margin:0;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.topbar h2{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:0;color:#fff;padding:7px 12px;border-radius:10px;cursor:pointer}
+.back:hover{background:rgba(255,255,255,.22)}
+.live{font-size:14px;opacity:.9;white-space:nowrap}
+.progress{height:4px;background:rgba(255,255,255,.18)}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .35s ease}
+
+main{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+main.narrow{max-width:820px}
+
+/* ----- actions ----- */
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:-34px;position:relative;z-index:2}
+@media (max-width:700px){.actions{grid-template-columns:1fr}}
+.actions.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:700px){.actions.three{grid-template-columns:1fr}}
+.action.train{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.actions.pick{grid-template-columns:repeat(2,1fr)}
+/* ----- paramétrage de l'entraînement ----- */
+.setup h3{font-size:15px;margin:18px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;cursor:pointer;background:var(--card);font-weight:600;font-size:14.5px}
+.seg label small{font-weight:500;color:var(--mute)}
+.seg input{accent-color:var(--brand2)}
+.seg label:has(input:checked){border-color:var(--brand2);background:color-mix(in srgb,var(--brand2) 9%,var(--card))}
+.seg label:has(input:disabled){opacity:.45;cursor:default}
+.modebox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modebox label{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:var(--card)}
+.modebox label:has(input:checked){border-color:var(--brand2);background:color-mix(in srgb,var(--brand2) 9%,var(--card))}
+.modebox b{display:block;font-size:15.5px}.modebox span{font-size:13.5px;color:var(--mute)}
+.modebox input{margin-top:3px;accent-color:var(--brand2)}
+@media (max-width:600px){.modebox{grid-template-columns:1fr}}
+.setup .total{margin-top:16px;font-size:14px;color:var(--mute);text-align:center}
+.quote{margin:8px 0 0;padding:10px 12px;border-left:4px solid var(--accent);background:var(--bg2);border-radius:10px;font-size:14.5px}
+.quote .src{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--warn);margin-bottom:3px}
+.quote .src svg.i{width:14px;height:14px}
+.quote q{font-style:italic}
+.quote .btn{margin-top:8px;font-size:13px;padding:6px 11px}
+.chip.cours{background:var(--warnbg);color:var(--warn)}
+.quit-ov{position:fixed;inset:0;z-index:60;background:rgba(5,10,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;animation:in .15s ease}
+.quit-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.quit-card .ic{width:46px;height:46px;border-radius:14px;display:inline-grid;place-items:center}
+.quit-card h3{margin:12px 0 6px;font-size:19px}
+.quit-card p{margin:0 0 18px;color:var(--mute);font-size:14.5px}
+.quit-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.report{text-align:left;margin-top:18px}
+.report details{border:1px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card);overflow:hidden}
+.report summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:600;list-style:none}
+.report summary::-webkit-details-marker{display:none}
+.report summary .rk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff}
+.report summary .rk.ok{background:var(--ok)}.report summary .rk.ko{background:var(--ko)}
+.report summary .rk svg.i{width:15px;height:15px;stroke-width:3}
+.report summary .rt{flex:1;min-width:0}
+.report .rbody{padding:4px 16px 14px;border-top:1px solid var(--line)}
+/* carnet d'erreurs */
+.mbox.resume{grid-column:1/-1}.resume-in{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}.resume-in .action{flex:1 1 240px}.resume-in>.btn{align-self:center}
+.actions+.mbox.resume,.mbox.resume+.actions{margin-top:14px}
+.chip.catch{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.ftab{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}.ftab th,.ftab td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}.ftab th{background:var(--glass2)}
+@media (max-width:640px){.ftab thead{display:none}.ftab,.ftab tbody,.ftab tr,.ftab td{display:block;width:100%}.ftab tr{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ftab td{border:0;border-top:1px solid var(--line);padding:6px 10px}.ftab td:first-child{border-top:0;background:var(--glass2);font-weight:700}.ftab td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;opacity:.65;margin-bottom:2px}}
+.ecount{flex:none;min-width:34px;text-align:center;font-size:12.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--kobg);color:var(--ko)}
+.eprog{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.eans{margin:6px 0 10px;padding-left:22px}.eans li{margin:3px 0}
+.ehint{color:var(--mute);font-size:14px;text-align:center;margin:4px 0 14px}
+.enote{margin:14px 0 0;font-size:14.5px;text-align:center}
+.enote b.ko{color:var(--ko)}.enote b.ok{color:var(--ok)}
+.report .rbody .q-title{display:none}
+.report .rbody .kicker{justify-content:flex-start}
+.report-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.actions.pick .action{padding:22px 20px}
+.actions.pick .action .ic{width:54px;height:54px}
+.actions.pick .action b{font-size:18px}
+.pick-col{display:flex;flex-direction:column;gap:10px}
+/* menu principal : 3 encadrés */
+.menu{display:flex;flex-direction:column;gap:16px;margin-top:-34px;position:relative;z-index:2}
+.mbox{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:14px 16px 16px;box-shadow:var(--shadow)}
+.mbox h3{display:flex;align-items:center;gap:8px;margin:0 2px 12px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.mbox h3 svg.i{width:18px;height:18px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mgrid .action{padding:14px 18px;box-shadow:none}
+.mgrid .action .ic{width:44px;height:44px}
+.mgrid .action b{font-size:16px}
+.mgrid .action.wide{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
+@media (max-width:700px){.mgrid{grid-template-columns:1fr}}
+.actions.pick .pick-mid{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
+.actions.pick .action.cours-pick{padding:14px 20px}
+.actions.pick .action.cours-pick .ic{width:44px;height:44px}
+.actions.pick .action.cours-pick b{font-size:16px}
+@media (max-width:700px){.actions.pick{grid-template-columns:1fr}}
+.action{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s}
+.action:hover:not(:disabled){transform:translateY(-2px);border-color:var(--brand2)}
+.action:disabled{opacity:.55;cursor:default}
+.action .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.action b{display:block;font-size:15px}
+.action span{font-size:13px;color:var(--mute)}
+.ic.blue{background:rgba(36,87,184,.12);color:var(--brand2)}
+.ic.red{background:var(--kobg);color:var(--ko)}
+.ic.amber{background:var(--warnbg);color:var(--warn)}
+
+.section-title{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 12px}
+.section-title h3{margin:0;font-size:18px}
+.section-title a{font-size:13px;color:var(--mute)}
+
+/* ----- modules ----- */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;transition:transform .15s,border-color .15s}
+.mod:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--brand2) 45%,var(--line))}
+.mod.prio{border-top:3px solid var(--accent)}
+.mod-head{display:flex;gap:12px;align-items:flex-start}
+.mod-ic{width:44px;height:44px;border-radius:12px;background:rgba(36,87,184,.1);color:var(--brand2);display:grid;place-items:center;flex:none}
+.mod-ic svg.i{width:22px;height:22px}
+.mod-name{font-weight:650;font-size:16px;line-height:1.3}
+.mod-meta{font-size:13px;color:var(--mute)}
+.ring{margin-left:auto;flex:none;position:relative;width:52px;height:52px}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bg2);color:var(--mute);font-weight:600}
+.chip.warn{background:var(--warnbg);color:var(--warn)}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.ko{background:var(--kobg);color:var(--ko)}
+.mod-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.mod-btns .btn{padding:9px 10px;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:11px;cursor:pointer;font-weight:600;font-size:14.5px;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--brand2)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.danger{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 45%,var(--line))}
+.btn.danger:hover:not(:disabled){background:var(--kobg);border-color:var(--ko)}
+.set-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--card)}
+@media (max-width:560px){.set-row{flex-wrap:wrap}.set-row .btn{width:100%}}
+.section-title a{display:inline-flex;align-items:center;gap:5px}
+.section-title a svg.i{width:15px;height:15px}
+.yt-box{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:var(--shadow);margin-top:14px}
+.yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pdf-box{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:#525659}
+.pdf-box iframe{display:block;width:100%;height:75vh;border:0}
+/* ----- cours (manuel + fiches) ----- */
+.cours-ov{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;justify-content:center;padding:16px;animation:in .2s ease}
+.cours-in{background:var(--card);border-radius:18px;width:min(1100px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.cours-head{display:flex;align-items:center;gap:8px;padding:10px 10px 4px 18px;font-weight:700}
+.cours-t{flex:1;min-width:0;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cours-tabs{display:flex;gap:8px;padding:6px 12px;overflow-x:auto;flex:none}
+.ctab{display:flex;gap:9px;align-items:center;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:7px 13px;cursor:pointer;white-space:nowrap;text-align:left;flex:none}
+.ctab:hover{border-color:color-mix(in srgb,var(--brand2) 60%,var(--line))}
+.ctab b{display:block;font-size:14px}.ctab small{display:block;color:var(--mute);font-size:12px}
+.ctab.on{border-color:var(--brand2);background:color-mix(in srgb,var(--brand2) 9%,var(--card));color:var(--brand2)}
+.cours-pages{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto;align-items:center;flex:none}
+.cpg{min-width:36px;height:30px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;font-weight:650;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;text-decoration:none}
+.cpg:hover{border-color:var(--brand2);color:var(--ink)}
+.cpg.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.cpg.ext{margin-left:auto;color:var(--brand2);padding:0 10px}
+.cpg svg.i{width:15px;height:15px}
+.cours-cur{padding:0 16px 8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.cours-pdf{flex:1;width:100%;min-height:0;border:0;background:#525659}
+.cours-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cours-links:empty{display:none}
+.mref{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--brand2) 16%,transparent);border:1px solid color-mix(in srgb,var(--brand2) 45%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.mref-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--brand2) 30%,transparent);color:#fff}
+.mref-t{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.mref-t small{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--brand);font-weight:700}
+.mref-t b{font-size:15.5px;color:var(--ink)}
+.mref-t span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.mref .btn{flex:none;padding:8px 12px;font-size:13.5px}
+.cours-links .btn{font-size:13.5px;padding:7px 12px}
+.cours-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+.cours-chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cchap{display:flex;gap:10px;align-items:center;text-align:left;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;color:var(--ink);transition:border-color .15s,transform .15s}
+.cchap:hover{border-color:var(--brand2);transform:translateY(-1px)}
+.cchap .mod-ic{width:34px;height:34px;border-radius:10px}
+.cchap .mod-ic svg.i{width:18px;height:18px}
+.cchap b{display:block;font-size:13.5px;line-height:1.25}
+.cchap small{color:var(--mute);font-size:12px}
+.section-title h3{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:600px){.hide-sm{display:none}
+  /* barre du haut sur téléphone : boutons en icône, titre qui se réduit, « Continuer » toujours entier à droite */
+  .topbar-in{padding:8px 10px;gap:8px}
+  .topbar h2{display:none}
+  .topbar .back{padding:8px 10px;flex:none}
+  .topbar .live{font-size:13px;flex:none}
+  .topbar .cont{padding:8px 12px;margin-left:auto}}
+body.cours-open{overflow:hidden}
+@media (max-width:600px){.cours-ov{padding:0}.cours-in{border-radius:0}}
+.intro blockquote{margin:12px 0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--bg2);border-radius:10px}
+.btn.grow{flex:1}
+.btn svg.i{width:17px;height:17px}
+
+/* ----- carte question ----- */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}
+.kicker .type{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--brand2)}
+.kicker .type svg.i{width:15px;height:15px}
+.q-title{font-size:clamp(19px,2.8vw,24px);font-weight:700;line-height:1.35;margin:4px 0 16px;text-align:center}
+.kicker{justify-content:center}
+.desc{display:block;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--mute);font-size:14px;padding:12px 16px;border-radius:12px;margin-bottom:14px}
+.desc p{margin:0 0 4px}
+.fbcard{border:1px solid var(--line);border-radius:14px;padding:4px 12px 10px;margin-bottom:14px;box-shadow:var(--shadow)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.cols .col h3{text-align:center;font-size:18px;margin:4px 0 10px;color:var(--mute)}
+.ans-item{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:22px;padding:10px 14px;margin:8px 0;font-size:14.5px;background:var(--card)}
+.ans-item.good{border-color:var(--ok);background:var(--okbg)}
+.ans-item.bad{border-color:var(--ko);background:var(--kobg)}
+.ans-item .cb{width:18px;height:18px;border:1.5px solid var(--mute);border-radius:4px;flex:none;margin-top:2px}
+.ans-item .cb.rd{border-radius:50%}
+.ans-item .cb.on{background:var(--brand2);border-color:var(--brand2);box-shadow:inset 0 0 0 3px var(--card)}
+.ans-item .num{min-width:20px;color:var(--mute)}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+.outro-stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;margin:8px 0}
+.outro-stats>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.outro-stats span{color:var(--mute);font-size:14px}
+.outro-stats>div>b{font-size:36px;line-height:120px}
+.big-ring{width:120px;height:120px}
+.big-ring b{font-size:26px}
+.topbar .cont{background:#fff;color:var(--sky1)!important;font-weight:700}
+.topbar .cont:hover{background:#e8eefc}
+.topbar h2{font-size:14px;letter-spacing:.3px}
+.hint{font-size:13.5px;color:var(--mute);margin:-4px 0 10px}
+.opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:9px 0;cursor:pointer;transition:border-color .15s,background .15s,transform .1s;background:var(--card)}
+.opt:hover{border-color:color-mix(in srgb,var(--brand2) 60%,var(--line))}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .letter{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute);flex:none;transition:all .15s}
+.opt.multi .letter{border-radius:7px}
+.opt.sel{border-color:var(--brand2);background:color-mix(in srgb,var(--brand2) 7%,var(--card))}
+.opt.sel .letter{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.good .letter{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--ko);background:var(--kobg)}
+.opt.bad .letter{background:var(--ko);border-color:var(--ko);color:#fff}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.opt.miss .letter{border-color:var(--ok);color:var(--ok)}
+.opt.locked{cursor:default}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf .opt{justify-content:center;font-weight:650;padding:16px}
+
+.feedback{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 14px;margin-top:16px;font-weight:700;animation:in .2s ease}
+.feedback.ok{background:var(--okbg);color:var(--ok)}
+.feedback.ko{background:var(--kobg);color:var(--ko)}
+.expl{margin-top:10px;padding:12px 14px;border-left:4px solid var(--brand2);background:var(--bg2);border-radius:10px;font-size:15px}
+.expl strong.h{display:flex;align-items:center;gap:6px;color:var(--brand2);margin-bottom:4px}
+.expl p{margin:4px 0}
+.expl img,.intro img{max-width:100%;height:auto;border-radius:12px;margin-top:6px}
+
+.match-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;margin:8px 0}
+.match-row .l{font-weight:600}
+.match-row select{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;cursor:pointer}
+.match-row.good{border-color:var(--ok);background:var(--okbg)}
+.match-row.bad{border-color:var(--ko);background:var(--kobg)}
+.fix{font-size:13.5px;color:var(--ok);font-weight:600;grid-column:2}
+@media (max-width:560px){.match-row{grid-template-columns:1fr}.fix{grid-column:1}}
+
+.order-item{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:9px 10px 9px 12px;margin:8px 0;background:var(--card);transition:transform .15s}
+.order-item .n{width:28px;height:28px;border-radius:8px;background:var(--bg2);display:grid;place-items:center;font-weight:700;color:var(--mute);flex:none;font-size:14px}
+.order-item .t{flex:1}
+.order-item .mv{border:1px solid var(--line);background:var(--card);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;cursor:pointer}
+.order-item .mv:disabled{opacity:.3;cursor:default}
+.order-item.good{border-color:var(--ok);background:var(--okbg)}
+.order-item.good .n{background:var(--ok);color:#fff}
+.order-item.bad{border-color:var(--ko);background:var(--kobg)}
+.order-item.bad .n{background:var(--ko);color:#fff}
+
+.hs-wrap{display:grid;grid-template-columns:1fr;gap:12px}
+.hs-list{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.hs-list li{padding:4px 10px;border-radius:99px;background:var(--bg2);font-size:13.5px;font-weight:600;color:var(--mute)}
+.hs-list li.cur{background:var(--brand2);color:#fff}
+.hs-list li.done{opacity:.6}
+.hs-list li.good{background:var(--okbg);color:var(--ok)}
+.hs-list li.bad{background:var(--kobg);color:var(--ko)}
+.hs{position:relative;display:table;margin:0 auto;user-select:none;border-radius:14px;overflow:hidden;background:var(--bg2)}
+.hs img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto;cursor:crosshair}
+.hs .z{position:absolute;border:2px solid var(--ok);background:rgba(23,135,76,.2);border-radius:8px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 0 3px #000;padding:2px 4px;pointer-events:none}
+.hs .pin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--brand2);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;pointer-events:none;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.hs .pin.bad{background:var(--ko)}.hs .pin.good{background:var(--ok)}
+
+.video-box{border-radius:16px;overflow:hidden;background:#000;box-shadow:var(--shadow)}
+video{display:block;width:100%;max-height:70vh;background:#000}
+.file{font-size:12.5px;color:var(--mute);margin-top:8px}
+.intro{font-size:16px}
+.intro ul{padding-left:20px}
+
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+
+/* ----- résultat ----- */
+.result{text-align:center;padding:30px 22px}
+.big-ring{width:150px;height:150px;margin:8px auto 6px;position:relative}
+.big-ring svg{transform:rotate(-90deg)}
+.big-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:36px}
+.result p{color:var(--mute);margin:4px 0 18px}
+.result .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.foot{text-align:center;font-size:12.5px;color:var(--mute);margin-top:30px}
+
+/* ----- menu latéral (comme Aeroschool) ----- */
+.layout{display:flex;align-items:flex-start}
+.layout>main{flex:1;min-width:0}
+#side{display:none}
+body.session #side{display:block;position:sticky;top:var(--topbar-h,58px);height:calc(100vh - var(--topbar-h,58px));width:290px;flex:none;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;transition:margin-left .25s ease}
+body.session.side-closed #side{margin-left:-290px}
+.side-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px 18px;font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mute)}
+.side-x{border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.side-x:hover{background:var(--bg2);color:var(--ink)}
+.steps{list-style:none;margin:0;padding:4px 10px 24px 10px;position:relative}
+.steps::before{content:"";position:absolute;left:25px;top:18px;bottom:40px;width:2px;background:var(--line)}
+.step{position:relative;display:flex;align-items:center;gap:10px;padding:7px 8px 7px 6px;border-radius:10px;cursor:pointer;color:var(--mute);font-size:14px;line-height:1.3}
+.step:hover{background:var(--bg2);color:var(--ink)}
+.step .dot{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.step .dot svg.i{width:12px;height:12px;stroke-width:3}
+.step .sic svg.i{width:17px;height:17px}
+.step .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.cur{background:color-mix(in srgb,var(--brand2) 10%,var(--card));color:var(--ink);font-weight:700}
+.step.cur .dot{border-color:var(--brand2);background:var(--brand2)}
+.step.seen .dot{border-color:var(--brand2)}
+.step.ok .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.ko .dot{background:var(--ko);border-color:var(--ko);color:#fff}
+.menu-btn{display:none}
+body.session .menu-btn{display:inline-flex}
+@media (max-width:900px){
+  body.session #side{position:fixed;left:0;z-index:20;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+  body.session:not(.side-closed)::after{content:"";position:fixed;inset:var(--topbar-h,58px) 0 0 0;background:rgba(0,0,0,.35);z-index:15}
+}
+/* boîtes intérieures (boutons, propositions, encadrés) : semi-transparentes aussi ; le panneau Cours reste opaque.
+   En fin de feuille pour passer devant les fonds de base ; les états (sélection, juste/faux) plus précis gardent leur couleur. */
+.btn:not(.primary),.opt,.ans-item,.order-item,.order-item .mv,.desc,.set-row,.report details,.seg label,.modebox label,.match-row select{background-color:var(--glass2);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.12)}
+/* ----- écrans tactiles : défilement fluide, pas d'effet « appuyé » qui reste après un défilement ----- */
+html{-webkit-tap-highlight-color:transparent}
+button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
+@media (hover:none){
+  /* le survol n'existe pas au doigt : sans ça, la boîte touchée en défilant reste soulevée/éclairée */
+  .action:hover:not(:disabled),.mod:hover,.cchap:hover{transform:none;background:radial-gradient(120% 80% at 0% 0%,rgba(255,255,255,.10),rgba(255,255,255,0) 55%),var(--lg-tint)!important}
+  .btn:hover:not(:disabled),.opt:hover,.ctab:hover,.cpg:hover{border-color:rgba(255,255,255,.14)}
+  .step:hover,.side-x:hover{background:none}
+  .action:active:not(:disabled),.mod:active,.cchap:active,.opt:active,.btn:active:not(:disabled){transform:scale(.985);transition:transform .08s}
+}
+.mbox,.action,.mod,.qcard,.cchap,.hero .stat,body.session #side{border-color:var(--lg-edge)}
+/* ----- vidéothèque ----- */
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:-34px;position:relative;z-index:2}
+.vbar .seg label{padding:8px 14px}
+.vidfirst{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line, rgba(255,255,255,.15));background:rgba(255,255,255,.05);cursor:pointer}
+.vidfirst input{margin-top:3px}.vidfirst>span>span{display:block;font-size:13px;opacity:.8;margin-top:2px}.vidfirst b{display:flex;align-items:center;gap:6px}.vidfirst svg{width:16px;height:16px}
+.vday{display:inline-block;font-weight:800;font-size:11px;letter-spacing:.3px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--ko) 22%,transparent);color:#fff;margin-right:2px}
+.vbar input[type=search]{flex:1;min-width:200px;font:inherit;font-size:15px;color:var(--ink);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(14,20,32,.45);backdrop-filter:blur(8px) saturate(160%);-webkit-backdrop-filter:blur(8px) saturate(160%);outline:none}
+.vbar input[type=search]:focus{border-color:var(--brand2)}
+.vjump{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.vjump::-webkit-scrollbar{display:none}
+.vjump a{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:99px;background:var(--glass2);border:1px solid rgba(255,255,255,.12)}
+.vjump small{color:var(--mute);font-weight:600}
+.vdot{width:8px;height:8px;border-radius:50%;background:var(--brand2)}.vdot.red{background:var(--ko)}
+#vlist{display:flex;flex-direction:column;gap:16px;margin-top:12px}
+.vgroup{scroll-margin-top:14px}
+.vgroup h3{text-transform:none;letter-spacing:0;color:var(--ink);gap:12px;font-size:17px}
+.vgroup h3 .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.vgroup h3>span:nth-child(2){display:flex;flex-direction:column;min-width:0}
+.vgroup h3 small{font-size:12.5px;font-weight:500;color:var(--mute)}
+.vgroup h3 em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.vcard{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:14px;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;background:var(--glass2);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);transition:transform .15s,border-color .15s;touch-action:manipulation}
+.vcard:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.3)}
+.vthumb{position:relative;aspect-ratio:16/9;background:#0f2a57 url(media/thumb-plane.svg) center/cover no-repeat;display:block}
+.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(10,16,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);color:#fff}
+.vplay svg.i{width:18px;height:18px;fill:#fff;stroke:#fff}
+.vseen,.vsoon{position:absolute;top:8px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.vseen{right:8px;background:var(--ok);color:#fff}.vseen svg.i{width:12px;height:12px}
+.vsoon{left:8px;background:rgba(0,0,0,.55);color:#cfd8e6}
+.vcard.off .vthumb{filter:saturate(.35) brightness(.75)}
+.vcard.seen .vplay{opacity:.75}
+.vtxt{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.vtxt b{font-size:14.5px;line-height:1.3}
+.vtxt small{font-size:12px;color:var(--mute)}
+.vplay-in{width:min(960px,100%);max-height:100%}
+.vplay-body{overflow:auto;padding:0 18px 18px}
+.vplay-body .yt-box{margin-top:6px}
+.vmeta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.vplay-body .nav .btn{max-width:48%;min-width:0}
+.vplay-body .nav .btn .hide-sm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.show-sm{display:none}
+/* bouton « Lecture auto » (enchaîne les vidéos) */
+.video-box{position:relative}
+.autobtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink);cursor:pointer;padding:7px 12px 7px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:var(--glass2);flex:none}
+.vmeta .autobtn{margin-left:auto;padding:4px 10px 4px 6px;font-size:12.5px}
+.autobtn .sw{position:relative;width:30px;height:17px;border-radius:99px;background:rgba(255,255,255,.22);transition:background .2s}
+.autobtn .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}
+.autobtn.on{border-color:color-mix(in srgb,var(--brand2) 60%,transparent);background:color-mix(in srgb,var(--brand2) 22%,transparent)}
+.autobtn.on .sw{background:var(--brand2)}.autobtn.on .sw::after{transform:translateX(13px)}
+.lbtn{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+@media (max-width:600px){.show-sm{display:inline}.vplay-body{padding:0 12px 14px}.vgrid{grid-template-columns:1fr 1fr;gap:10px}.vtxt b{font-size:13.5px}.vtxt{padding:8px 10px 10px}.vgroup h3 em{display:none}}
+@media (max-width:360px){.vgrid{grid-template-columns:1fr}}
+@media (hover:none){.vcard:hover{transform:none;border-color:rgba(255,255,255,.13)}.vcard:active{transform:scale(.985)}}
+</style>
+</head>
+<body>
+<div id="bgimg" aria-hidden="true"></div>
+<script>
+// fond tiré au hasard à chaque ouverture ; poids = chances d'apparaître (militaire plus souvent que civil)
+(function () {
+  var B = [[0, 1], [1, 4], [2, 3], [3, 2], [4, 1], [5, 1]]; // 0 : avion d'origine · 1 : ravitaillement · 2 : A400M · 3 : Canadair · 4 : 747 · 5 : A380
+  var t = 0; B.forEach(function (b) { t += b[1]; });
+  var r = Math.random() * t, k = 0; for (var i = 0; i < B.length; i++) { r -= B[i][1]; if (r <= 0) { k = B[i][0]; break; } }
+  if (!k) return;
+  var el = document.getElementById('bgimg');
+  el.style.setProperty('--bgpc', 'url("media/bg/bg' + k + '-pc.webp")');
+  el.style.setProperty('--bgtel', 'url("media/bg/bg' + k + '-tel.webp")');
+})();
+</script><div id="veil" aria-hidden="true"></div>
+<div id="bar"></div>
+<div class="layout"><aside id="side" aria-label="Étapes"></aside><main id="app"></main></div>
+<!-- ?v= : force le navigateur à recharger les données après une mise à jour -->
+<script src="modules.js?v=20261129b"></script>
+<script src="modules-secourisme.js?v=20261129b"></script>
+<script src="module-fiche-medic.js?v=20261206b"></script>
+<script src="cours.js?v=20261124k"></script>
+<script src="questions-cours.js?v=20261124j"></script>
+<script src="questions-plus.js?v=20261203a"></script>
+<script>/* questions supplémentaires du manuel (secourisme J1, J2, J3) ajoutées à la banque du cours */
+if (window.QUESTIONS_COURS && window.QUESTIONS_PLUS) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.QUESTIONS_PLUS); if (window.QUESTIONS_COURS && window.FICHE_MEDIC) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.FICHE_MEDIC.qs);</script>
+<script>
+// ---------- formations (choix à l'entrée du site) ----------
+const FORMATIONS = {
+  securite: { label:'Sécurité', code:'SCU', icon:'shield', data:window.MODULES,
+    icons:{5681:'vest',5682:'seat',5683:'door',5684:'radio',5685:'rocket',5686:'anchor',5687:'wind',5688:'flame',5689:'axe',5690:'mega',5691:'bell',5692:'award'} },
+  secourisme: { label:'Secourisme', code:'SCO', icon:'cross', data:window.MODULES_SECOURISME,
+    icons:{5021:'pulse',5022:'heart',5023:'cross',5024:'bone',5025:'award'} },
+};
+// « Générale » : les deux formations réunies (entraînement général) ; pas de colonne à elle sur le premier écran
+if (window.MODULES && window.MODULES_SECOURISME) FORMATIONS.general = { label:'Générale', code:'SCU + SCO', icon:'target', hidden:true,
+  data:{ modules:[...window.MODULES.modules, ...window.MODULES_SECOURISME.modules] },
+  icons:{ ...FORMATIONS.securite.icons, ...FORMATIONS.secourisme.icons } };
+// ---- mode « app » : ?app=secourisme ou ?app=securite → une seule formation (raccourcis du bureau, toujours à jour) ----
+const APP = (k => FORMATIONS[k] && FORMATIONS[k].data && k !== 'general' ? k : null)(window.APP_PATH || new URLSearchParams(location.search).get('app'));
+if (APP) {
+  for (const k of Object.keys(FORMATIONS)) if (k !== APP) delete FORMATIONS[k];
+  if (window.QUESTIONS_COURS) for (const k of Object.keys(window.QUESTIONS_COURS)) if (k !== APP) delete window.QUESTIONS_COURS[k];
+  document.title = 'CCA ' + FORMATIONS[APP].label;
+}
+const BRAND = APP ? 'CCA ·' : 'CCA · Pratique';
+let FK = null, F = null, DATA = null, MOD_IC = {};
+function setFormation(k) {
+  FK = k; F = k && FORMATIONS[k];
+  DATA = F ? F.data : null; MOD_IC = F ? F.icons : {};
+  if (location.hash !== '#' + (k || '')) history.replaceState(history.state, '', location.pathname + location.search + (k ? '#' + k : ''));
+}
+const app = document.getElementById('app'), bar = document.getElementById('bar'), side = document.getElementById('side');
+const QTYPES = ['mcq','truefalse','match','order','hotspot'];
+const isQ = s => QTYPES.includes(s.type);
+// ---------- jours de formation du secourisme (programme du guide, p. IV) ----------
+// J1 : modules 1 et 2 · J2 : module 3 + début du module 4 (fractures doigt, main, poignet) · J3 : suite du module 4 (avant-bras → entorses)
+const SDAYS = { 1:{ t:'J1', s:'Pouls, tension, malaises, PLS, obstructions, RCP' }, 2:{ t:'J2', s:'Trousse, plaies, hémorragies, brûlures, emballages, fractures doigt, main, poignet' }, 3:{ t:'J3', s:'Fractures avant-bras, bras, clavicule, luxation, écharpes, membres inférieurs, entorses' } };
+const J3_FROM = 45829; // 1re étape « Fracture de l'avant-bras » du module 4
+let J3SET = null;
+// test de validation final (module 5025) : jour attribué question par question, d'après son sujet
+const FINAL_DAY = { 1788:1, 1861:1, 1864:1, 1793:1,
+  1857:2, 1807:2, 1839:2, 1836:2, 1803:2, 1759:2, 1830:2, 1752:2, 1828:2, 1819:2, 1818:2, 1842:2, 1755:2,
+  1754:3, 1823:3, 1747:3 };
+function stepDay(modId, sid) {
+  if (modId == 5025) return FINAL_DAY[sid] || null;
+  if (modId == 5021 || modId == 5022) return 1;
+  if (modId == 5023) return 2;
+  if (modId != 5024) return null;
+  if (!J3SET) { J3SET = new Set(); const m = (window.MODULES_SECOURISME || { modules:[] }).modules.find(x => x.id == 5024); let on = false;
+    (m ? m.steps : []).forEach(x => { if (x.sid == J3_FROM) on = true; if (on) J3SET.add(x.sid); }); }
+  return J3SET.has(sid) ? 3 : 2;
+}
+// nombre de questions d'un jour (modules + manuel), sans changer de formation
+function sDayCount(d) {
+  const mq = (window.MODULES_SECOURISME || { modules:[] }).modules.reduce((n, m) => n + m.steps.filter(x => isQ(x) && stepDay(m.id, x.sid) === d).length, 0);
+  const n = mq + ((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d).length;
+  // moins les doublons du même jour
+  const all = [...(window.MODULES_SECOURISME || { modules:[] }).modules.flatMap(m => m.steps.filter(x => isQ(x) && stepDay(m.id, x.sid) === d)), ...((window.QUESTIONS_COURS || {}).secourisme || []).filter(q => coursDay(q) === d)];
+  return n - (all.length - dedupQ(all).length);
+}
+// questions du manuel : jour d'après la page citée (PDF 43-71 = J1, 72-95 = J2, 96 et + = J3)
+function coursDay(q) {
+  if (![5021, 5022, 5023, 5024].includes(+q.mod)) return null;
+  const p = Math.min(...(q.cref || []).map(c => c.page).filter(Boolean));
+  if (!isFinite(p)) return stepDay(q.mod, null) || null;
+  return p <= 71 ? 1 : p <= 95 ? 2 : 3;
+}
+// vsid : la vidéo qui précède la question dans le module (la question porte sur cette vidéo)
+const allQ = () => DATA.modules.flatMap(m => { let v = null; return m.steps.map(s => { if (s.type === 'video') v = s.sid; return isQ(s) ? {...s, mod:m.id, d:stepDay(m.id, s.sid), vsid:v} : null; }).filter(Boolean); });
+// questions rédigées à partir du manuel (questions-cours.js), chacune avec sa citation vérifiée (cref)
+const coursQ = () => { const C = window.QUESTIONS_COURS || {}; return (FK === 'general' ? [...(C.securite || []), ...(C.secourisme || [])] : C[FK] || []).map(q => ({...q, d:coursDay(q)})); };
+// ---- questions en double (même question dans 2 modules, ou dans un module et dans le cours) : on n'en garde qu'une ----
+// [gardée, retirée] : la seconde n'est retirée que si la première est aussi dans la liste
+const QDUP = new Map([["48495", "1793"], ["48479", "1803"], ["45821", "1759"], ["45805", "1818"], ["48468", "1836"], ["45846", "p:3-182"], ["45748", "p:1-089"], ["c:m-pec-04", "p:1-002"], ["c:m-pou-05", "p:1-010"], ["c:m-ta-02", "p:1-012"], ["c:m-ext-05", "p:1-023"], ["c:m-pls-02", "p:1-035"], ["c:m-pls-03", "p:1-039"], ["c:m-obs-04", "p:1-048"], ["c:m-acr-02", "p:1-057"], ["c:m-acr-03", "p:1-058"], ["c:m-tps-03", "p:2-093"], ["c:m-pla-01", "p:2-116"], ["c:m-pla-04", "p:2-115"], ["c:m-gar-01", "p:2-129"], ["c:m-gar-04", "p:2-130"], ["c:m-bru-03", "p:2-142"], ["c:m-fra-07", "p:2-159"], ["c:m-obs-06", "p:1-051"], ["c:m-obs-08", "p:1-055"], ["c:m-pls-05", "p:1-041"], ["c:m-rcp-07", "p:1-079"], ["c:m-gan-01", "p:2-103"], ["c:m-rcp-05", "p:1-064"], ["c:m-hem-01", "p:2-121"], ["c:m-fra-02", "p:2-153"], ["c:m-dsa-02", "p:1-067"], ["c:m-dsa-03", "p:1-068"], ["c:m-enf-03", "p:1-083"], ["c:m-ce-05", "p:2-109"], ["c:m-fra-15", "p:3-184"], ["c:m-tps-01", "p:2-091"], ["c:m-ce-04", "p:2-110"], ["c:m-bru-05", "p:2-148"], ["c:m-nrs-01", "p:1-084"], ["c:m-ce-01", "p:2-106"], ["c:m-ce-03", "p:2-108"], ["c:m-gar-02", "p:2-131"], ["c:m-fra-11", "p:3-171"], ["48740", "48892"], ["49324", "c:s-sky-02"], ["48808", "c:s-ext-04"], ["48728", "c:s-hac-02"], ["48950", "c:s-app-02"], ["c:m-enf-01", "p:1-081"], ["c:m-pec-03", "p:1-001"], ["48469", "1857"], ["c:m-rcp-03", "p:1-062"], ["c:m-rcp-04", "p:1-063"], ["c:m-dsa-04", "p:1-069"], ["c:m-bru-06", "p:2-143"], ["c:m-dsa-08", "p:1-071"], ["c:m-bru-01", "p:2-139"], ["c:m-fra-05", "p:2-156"], ["c:m-hyp-01", "p:1-017"], ["45794", "p:2-161"], ["c:m-dsa-05", "p:1-074"], ["45821", "p:2-167"], ["c:m-obs-02", "p:1-046"], ["48481", "1842"], ["45774", "c:m-fra-01"], ["c:m-acr-01", "p:1-056"], ["c:m-dsa-07", "p:1-072"], ["c:m-nrs-04", "p:1-087"], ["c:m-ta-01", "p:1-014"], ["c:m-bru-02", "p:2-141"], ["c:m-tps-02", "p:2-092"], ["c:m-nrs-02", "p:1-085"], ["c:m-fra-12", "p:2-166"], ["c:m-hyp-02", "p:1-016"], ["c:m-enf-04", "p:1-080"], ["c:m-ce-02", "p:2-105"], ["c:m-hem-02", "p:2-122"], ["48468", "c:m-pla-02"], ["48746", "c:s-evm-02"], ["48806", "48810"]].map(([k, r]) => [r, k]));
+function dedupQ(list) {
+  const ids = new Set(list.map(q => String(q.sid))), seen = new Set();
+  return list.filter(q => { const id = String(q.sid); if (seen.has(id)) return false; seen.add(id); const k = QDUP.get(id); return !(k && ids.has(k)); });
+}
+const everyQ = () => dedupQ([...allQ(), ...coursQ()]);
+const mod = id => DATA.modules.find(m => m.id == id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// ---------- icônes (traits simples) ----------
+const P = {
+  plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  vest:'<path d="M8 3h8l1 4 3 2v11a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1V9l3-2z"/><path d="M8 3c0 2 1.8 4 4 4s4-2 4-4"/>',
+  seat:'<path d="M7 3v9a3 3 0 0 0 3 3h7"/><path d="M7 21v-3"/><path d="M17 21v-6"/><path d="M5 12h6"/>',
+  door:'<path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.6v16.1a.3.3 0 0 1-.4.3L5 19V5.6a2 2 0 0 1 1.5-1.9l4-1A2 2 0 0 1 13 4.6z"/>',
+  radio:'<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>',
+  rocket:'<path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/>',
+  anchor:'<circle cx="12" cy="5" r="3"/><path d="M12 22V8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>',
+  wind:'<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.3 1.5 1.4 2.8 2.5 2.8z"/>',
+  axe:'<path d="m14 12-8.5 8.5a2.1 2.1 0 1 1-3-3L11 9"/><path d="M15 13 9 7l4-4 6 6h3a8 8 0 0 1-7 7z"/>',
+  mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>',
+  shuffle:'<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+  redo:'<path d="M3 12a9 9 0 1 0 9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  back:'<path d="m15 18-6-6 6-6"/>',
+  next:'<path d="m9 18 6-6-6-6"/>',
+  up:'<path d="m18 15-6-6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  bulb:'<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  list:'<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+};
+// icônes du menu identiques à celles du site (Material : checklist, linear_scale, reorder, format_shapes)
+P.checklist = '<path d="M11 6h10"/><path d="M11 12h10"/><path d="M11 18h10"/><path d="m3 6 1.5 1.5L7 5"/><path d="m3 12 1.5 1.5L7 11"/><path d="m3.5 17 3 3"/><path d="m6.5 17-3 3"/>';
+P.dots = '<circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><path d="M6 12h4"/><path d="M14 12h4"/>';
+P.reorder = '<path d="M3 6h18"/><path d="M3 10h18"/><path d="M3 14h18"/><path d="M3 18h18"/>';
+P.shapes = '<rect x="5" y="5" width="14" height="14"/><rect x="2" y="2" width="4" height="4"/><rect x="18" y="2" width="4" height="4"/><rect x="2" y="18" width="4" height="4"/><rect x="18" y="18" width="4" height="4"/><path d="M9 15l3-7 3 7"/><path d="M10 13h4"/>';
+P.menu ='<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>';
+P.pcircle = '<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>';
+P.shield = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>';
+P.cross = '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>';
+P.heart = '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>';
+P.pulse = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
+P.bone = '<path d="M17 10c.7.7 1.7.7 2.5 0a2.5 2.5 0 1 0-3.5-3.5 2.5 2.5 0 1 0-3.5-3.5c-.7.8-.7 1.8 0 2.5L7 11c-.7-.7-1.7-.7-2.5 0a2.5 2.5 0 1 0 3.5 3.5 2.5 2.5 0 1 0 3.5 3.5c.7-.8.7-1.8 0-2.5z"/>';
+P.doc = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>';
+P.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+P.trash = '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>';
+P.ext = '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>';
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
+const TYPE_LABEL = { mcq:['checklist','QCM'], truefalse:['help','Vrai ou faux'], match:['dots','À relier'], order:['reorder','Remettre dans l\'ordre'], hotspot:['shapes','Repérer sur l\'image'] };
+function ring(pct, size, stroke, color) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r, off = c * (1 - (pct || 0) / 100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .6s ease"/></svg>`;
+}
+const pctColor = p => p == null ? 'var(--line)' : p >= 90 ? 'var(--ok)' : p >= 70 ? 'var(--accent)' : 'var(--ko)';
+
+// ---------- stockage (localStorage, protégé) ----------
+const KEY = 'cca-revision-v1';
+let store = { q:{}, runs:{} };
+try { store = JSON.parse(localStorage.getItem(KEY)) || store; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+// ---- carnet d'erreurs (comme le CCA Slot) : toute question ratée y est notée (×2 = ratée 2 fois) ;
+//      elle en sort après ERR_OUT bonnes réponses d'affilée
+const ERR_OUT = 2;
+if (!store.err) { store.err = {}; Object.entries(store.q).forEach(([sid, r]) => { if (r.last === false) store.err[sid] = { n:r.ko || 1, ok:0, ts:Date.now() }; }); save(); }
+function record(sid, ok) {
+  const r = store.q[sid] || { ok:0, ko:0, last:null };
+  ok ? r.ok++ : r.ko++; r.last = ok; store.q[sid] = r;
+  const e = store.err[sid];
+  if (!ok) store.err[sid] = { n:(e ? e.n : 0) + 1, ok:0, ts:Date.now() };
+  else if (e && ++e.ok >= ERR_OUT) delete store.err[sid];
+  save();
+}
+const isMistake = sid => !!store.err[sid];
+
+// ---------- écran d'entrée : choix de la formation ----------
+// ----- position de défilement gardée par écran (menu, accueil d'un module, liste des vidéos) : un retour y ramène -----
+const SCROLL = {};
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function screenKey() {
+  if (S || document.getElementById('vplay') || CV || document.body.classList.contains('cours-open')) return null;
+  if (document.getElementById('vlist')) return 'videos';
+  if (FK && app.querySelector('.mod')) return 'home:' + FK;
+  if (!FK && app.querySelector('.menu')) return 'menu';
+  return null;
+}
+function saveScroll() { const k = screenKey(); if (k) SCROLL[k] = scrollY; }
+addEventListener('scroll', saveScroll, { passive: true });
+addEventListener('click', saveScroll, true); // avant que le clic change d'écran
+function restoreScroll(k) { scrollTo(0, SCROLL[k] || 0); }
+function chooser() {
+  S = null; setFormation(null);
+  if (typeof dropTrap === 'function' && !POP) dropTrap();
+  app.className = '';
+  document.body.classList.remove('session');
+  side.innerHTML = '';
+  bar.innerHTML = `<header class="hero"><div class="hero-in">
+    <div class="brand"><span class="logo">${ic('plane')}</span>${APP ? 'CCA · ' + F_APP().label : 'CCA · Pratique'}</div>
+    <h1>${APP ? F_APP().label : 'Que veux-tu réviser ?'}</h1>
+    <p>${APP === 'secourisme' ? 'Vidéos, modules et QCM J1, J2, J3' : APP ? 'Vidéos, modules et entraînement' : 'Choisis une formation'}</p></div></header>`;
+  // menu principal en 3 encadrés : Modules / Cours / Entraînement (colonne gauche = sécurité, droite = secourisme)
+  const G = FORMATIONS.general, nG = G ? dedupQ([...G.data.modules.flatMap(m => m.steps.filter(isQ)), ...Object.values(window.QUESTIONS_COURS || {}).flat()]).length : 0;
+  const forms = Object.entries(FORMATIONS).filter(([, f]) => !f.hidden);
+  const card = (onclick, icCls, icn, title, sub, extra = '') => `<button class="action cours-pick ${extra}" onclick="${onclick}"><span class="ic ${icCls}">${ic(icn)}</span><span><b>${title}</b><span>${sub}</span></span></button>`;
+  // carte « fiche médicaments » : dans Modules pour l'app Secourisme, dans Entraînement pour le site complet
+  const ficheCard = () => window.FICHE_MEDIC && FORMATIONS.secourisme && FORMATIONS.secourisme.data ? card(`startFiche()`, 'red', 'list', window.FICHE_MEDIC.title, `La fiche puis ${window.FICHE_MEDIC.qs.length} questions · noms, posologies, contre-indications, précautions, 6 observations`, APP ? 'wide' : 'train') : '';
+  const modules = forms.map(([k, f]) => {
+    const d = f.data, qs = d ? d.modules.flatMap(m => m.steps.filter(isQ)) : [];
+    const good = qs.filter(q => store.q[q.sid]?.last).length;
+    const sub = d ? `${d.modules.filter(m => !m.assessment).length} modules · ${qs.length} questions${good ? ` · ${good} maîtrisées` : ''}` : 'Contenu pas encore importé';
+    return d ? card(`openFormation('${k}')`, k === 'securite' ? 'blue' : 'red', f.icon, `Module ${f.label}`, sub) : '';
+  }).join('') + (APP === 'secourisme' ? ficheCard() : '');
+  const cours = (hasCours(3) ? card(`openCours(3,null,null,'Manuel CCA PRATIQUE')`, 'blue', 'book', 'Manuel CCA PRATIQUE', `Sécurité et secourisme · ${COURS.docs['3-manuel'].pages.length} pages`) : '') + [[1, 'recap', 'Fiches récap secourisme', 'Les fiches de l\'école, un geste par fiche', 'red'], [2, 'fiche', 'Fiches de révision Enzo', 'Fiches 0 à 17 · sécurité et secourisme', 'amber']]
+    .filter(([id]) => hasCours(id)).map(([id, kind, t, s, col]) => card(`openCours(${id},null,null,'${t.replace(/'/g, "\\'")}')`, col, KIND_IC[kind], t, `${s} · ${COURS.docs[COURS.mods[id][0]].pages.length} pages`, kind === 'fiche' ? 'wide' : '')).join('');
+  const train = forms.map(([k, f]) => {
+    const d = f.data, n = d ? dedupQ([...d.modules.flatMap(m => m.steps.filter(isQ)), ...((window.QUESTIONS_COURS || {})[k] || [])]).length : 0;
+    return d ? card(`openFormation('${k}');trainSetup(true)`, 'amber', 'target', `Entraînement ${f.label}`, `${n} questions · mode révision ou examen`, 'train') : '';
+  }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') + (APP ? '' : ficheCard()) : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
+  const nErr = errCount();
+  const train2 = card(`openErrors()`, 'red', 'flag', "Mon carnet d'erreurs", nErr ? `${nErr} question${nErr > 1 ? 's' : ''} à retravailler · sortent après ${ERR_OUT} bonnes réponses d'affilée` : 'Aucune erreur pour l\'instant', 'train wide');
+  const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
+  const vl = videoList(), vOn = vl.filter(vAvail).length, vSeen = vl.filter(v => (store.v || {})[v.video]).length;
+  const videos = vl.length ? card(`openVideos()`, 'blue', 'pcircle', 'Vidéo', `${vl.length} vidéos · ${VGROUPS.length} thèmes${vOn < vl.length ? ` · ${vOn} en ligne` : ''}${vSeen ? ` · ${vSeen} vues` : ''}`, 'wide') : '';
+  app.innerHTML = APP ? `<div class="menu">${resumeCard()}${box('pcircle', 'Vidéos', videos)}${box('shield', 'Modules', modules)}${box('target', 'Entraînement', train + train2)}</div>` : `<div class="menu">${resumeCard()}${box('shield', 'Modules', modules)}${box('book', 'Cours', cours)}${box('pcircle', 'Vidéos', videos)}${box('target', 'Entraînement', train + train2)}</div>
+    <div class="foot">Usage personnel · contenu Aeroschool · progression enregistrée dans ce navigateur</div>`;
+  restoreScroll('menu');
+}
+function openFormation(k) { if (!POP) delete SCROLL['home:' + k]; setFormation(k); home(); } // ouvert depuis le menu : en haut ; en revenant : à la même position
+
+// ---------- vidéothèque : toutes les vidéos des deux formations, rangées par thème ----------
+// Sécurité : par équipement (modules regroupés) ; secourisme : par geste (d'après le titre, les modules mélangent les thèmes)
+const F_APP = () => FORMATIONS[APP];
+const VGROUPS = [
+  { k:'survie', f:'securite', t:'Gilets et signalisation', s:'Gilets adulte, enfant, bébé · balise · stylo lance-fusée · Sky Blazer', icn:'vest', mods:[5681, 5684, 5685] },
+  { k:'evac', f:'securite', t:'Positions et évacuations', s:'Positions de sécurité · évacuations terrestres et maritimes', icn:'door', mods:[5682, 5683] },
+  { k:'o2', f:'securite', t:'Oxygène et cagoule', s:'Bouteille AVOX · administration · cagoule anti-fumée', icn:'wind', mods:[5687] },
+  { k:'feu', f:'securite', t:'Feu, fumée et extincteurs', s:'Extincteurs H2O, Halon, fixe · feu-fumée · détection de fumée', icn:'flame', mods:[5688, 5691] },
+  { k:'cabine', f:'securite', t:'Équipements de cabine', s:'Apparaux · obturation de trous · hache et pied de biche · mégaphone', icn:'axe', mods:[5686, 5689, 5690] },
+  { k:'bilan', f:'secourisme', t:'Bilan et malaises', s:'Pouls · tension · hyperventilation · malaise · coma et PLS', icn:'pulse', re:/pouls|tension|hyperventil|malaise|coma/i },
+  { k:'rcp', f:'secourisme', t:'Obstruction et RCP', s:'Obstruction · RCP adulte, enfant, nourrisson · BAVU', icn:'heart', re:/obstruction|rcp|bavu/i },
+  { k:'plaies', f:'secourisme', t:'Plaies, hémorragies et brûlures', s:'Plaie · hémorragie · garrots · brûlure', icn:'cross', re:/plaie|h[ée]morragie|garrot|br[ûu]lure/i },
+  { k:'bandages', f:'secourisme', t:'Bandages et emballages', s:'Bandages simples et occlusifs · emballages', icn:'doc', re:/bandage|emball/i },
+  { k:'trauma', f:'secourisme', t:'Fractures, entorses et luxations', s:'Fractures · luxation · écharpes · entorses', icn:'bone', re:/fracture|luxation|[ée]charpe|entorse/i },
+].filter(g => !APP || g.f === APP);
+// titres propres : majuscules adoucies, titres tronqués ou trop vagues complétés
+function vTitle(s, modId, dup) {
+  let t = s.title.trim();
+  if (t === t.toUpperCase()) t = t.charAt(0) + t.slice(1).toLowerCase();
+  t = t.replace(/\b02\b/g, 'O2').replace(/\bo2\b/g, 'O2').replace(/\bbebe\b/gi, 'bébé').replace(/\bmateriels\b/gi, 'matériel').replace(/\bdsa\b/gi, 'DSA').replace(/\bbavu\b/gi, 'BAVU')
+       .replace(/\brcp\b/gi, 'RCP').replace(/\bpls\b/gi, 'PLS').replace(/\bavox\b/gi, 'AVOX').replace(/sky blazer/gi, 'Sky Blazer').replace(/hafex/gi, 'Hafex').replace(/\bh2o\b/gi, 'H2O')
+       .replace(/^Evacuations - terrestres$/i, 'Évacuations terrestres').replace(/^Evac/, 'Évac').replace(/^Le "feu-fumee"$/i, 'Le « feu-fumée »')
+       .replace(/avant-$/, 'avant-bras').replace(/^Emballes /, 'Emballage ').replace(/^Administration /i, 'Administration O2 ').replace(/O2 O2/, 'O2')
+       .replace(/^(Administration O2 bébé) O2$/, '$1').replace(/^Evolutions RCP Nourrisson$/, 'Évolutions RCP nourrisson').replace(/^Emballages de la tête$/, 'Emballage de la tête').replace(/^Hémorragie$/, 'Bandage Compressif Hémorragie');
+  if (modId === 5689) t = (t === 'Descriptions' ? 'Description' : t === 'Prévols' ? 'Prévol' : t) + ' · hache et pied de biche';
+  if (dup) t += ` (partie ${dup})`;
+  return t;
+}
+let VIDS = null;
+function videoList() {
+  if (VIDS) return VIDS;
+  const seen = new Set(), out = [];
+  for (const k of ['securite', 'secourisme']) {
+    const f = FORMATIONS[k]; if (!f || !f.data) continue;
+    for (const m of f.data.modules) {
+      const vs = m.steps.filter(s => s.type === 'video');
+      const same = t => vs.filter(x => x.title === t).length;
+      vs.forEach(s => {
+        if (seen.has(s.video)) return; // vidéo présente dans deux modules (bandages) : une seule fois
+        seen.add(s.video);
+        const dup = same(s.title) > 1 ? vs.filter(x => x.title === s.title).indexOf(s) + 1 : 0;
+        const g = VGROUPS.find(g => g.f === k && (g.mods ? g.mods.includes(m.id) : g.re.test(s.title)));
+        out.push({ ...s, mod:m.id, modName:m.name, f:k, g:g ? g.k : null, vt:vTitle(s, m.id, dup), d:k === 'secourisme' ? stepDay(m.id, s.sid) : null });
+      });
+    }
+  }
+  return VIDS = out;
+}
+const LOCAL = /^(localhost|127\.0\.0\.1)$|^$/.test(location.hostname);
+// Hors connexion : sur ce PC (serveur local ou fichier), les vidéos sont lues depuis le dossier videos/ au lieu de YouTube.
+const ONLINE = () => navigator.onLine !== false;
+const useYT = v => !!v.youtubeId && (ONLINE() || !LOCAL);
+function lRefresh() {
+  if (document.getElementById('vplay')) return; // ne pas couper une vidéo en cours
+  if (document.getElementById('vlist')) openVideos(true);
+  else if (!S && !FK && document.querySelector('.menu')) chooser();
+}
+addEventListener('online', lRefresh); addEventListener('offline', lRefresh);
+// lecteur d'une vidéo lue sans YouTube : fichier local (ce PC), sinon message
+function localPlayer(file, autoplay) {
+  if (LOCAL) return `<div class="video-box"><video controls ${autoplay ? 'autoplay' : ''} preload="metadata" src="videos/${encodeURIComponent(file)}"></video></div>`;
+  return `<div class="desc">${ONLINE() ? 'Vidéo bientôt disponible.' : 'Pas de connexion internet : la vidéo ne peut pas être lue.'}</div>`;
+}
+const vAvail = v => LOCAL || (!!v.youtubeId && ONLINE());
+let VF = { f:'all', q:'', d:0 }; // filtre de la vidéothèque (d : jour du secourisme, 0 = tous)
+function openVideos(keep) {
+  const y = scrollY; if (!keep && !POP) delete SCROLL.videos; // ouverte depuis le menu : en haut
+  S = null; setFormation(null);
+  DATA = FORMATIONS.general ? FORMATIONS.general.data : null; // pour les renvois au cours (noms des modules)
+  history.replaceState(history.state, '', location.pathname + location.search + '#videos');
+  app.className = '';
+  document.body.classList.remove('session');
+  side.innerHTML = '';
+  const all = videoList(), on = all.filter(vAvail).length, watched = all.filter(v => (store.v || {})[v.video]).length;
+  bar.innerHTML = `<header class="hero"><div class="hero-in">
+    <div class="brand"><span class="logo">${ic('pcircle')}</span>${BRAND} Vidéos${APP ? ' ' + F_APP().label.toLowerCase() : ''}
+      <button class="back" style="margin-left:auto;font-weight:600" onclick="chooser()">${ic('back')}Menu principal</button></div>
+    <h1>Vidéo</h1>
+    <p>${all.length} vidéos rangées par thème · sécurité et secourisme</p>
+    <div class="stats">
+      <div class="stat"><b>${all.length}</b><span>vidéos</span></div>
+      <div class="stat"><b>${on}</b><span>disponibles</span></div>
+      <div class="stat"><b>${watched}/${all.length}</b><span>déjà vues</span></div>
+      <div class="stat"><b>${VGROUPS.length}</b><span>thèmes</span></div>
+    </div></div></header>`;
+  app.innerHTML = `<div class="vbar"><span class="seg" id="vf">${[['all', 'Tout'], ['securite', 'Sécurité'], ['secourisme', 'Secourisme']].map(([k, l]) =>
+      `<label><input type="radio" name="vf" value="${k}" ${VF.f === k ? 'checked' : ''}>${l}</label>`).join('')}</span>
+    <span class="seg" id="vd">${[[0, 'Tous les jours'], [1, 'J1'], [2, 'J2'], [3, 'J3']].map(([d, l]) =>
+      `<label title="${d ? esc('Secourisme ' + SDAYS[d].t + ' : ' + SDAYS[d].s) : ''}"><input type="radio" name="vd" value="${d}" ${VF.d === d ? 'checked' : ''}>${l}</label>`).join('')}</span>
+    <input type="search" id="vq" placeholder="Rechercher une vidéo (ex. extincteur, RCP)" value="${esc(VF.q)}" autocomplete="off">${autoBtn()}</div>
+    <div class="vjump" id="vjump"></div><div id="vlist"></div>
+    <div class="foot">Usage personnel · contenu Aeroschool · vidéos non répertoriées</div>`;
+  document.querySelectorAll('#vf input').forEach(i => i.onchange = () => { VF.f = i.value; if (VF.f === 'securite' && VF.d) { VF.d = 0; document.querySelector('#vd input[value="0"]').checked = true; } vRender(); });
+  // un jour choisi = vidéos du secourisme de ce jour
+  document.querySelectorAll('#vd input').forEach(i => i.onchange = () => { VF.d = +i.value; if (VF.d && VF.f === 'securite') { VF.f = 'secourisme'; document.querySelector('#vf input[value="secourisme"]').checked = true; } vRender(); });
+  const q = document.getElementById('vq'); q.oninput = () => { VF.q = q.value; vRender(); };
+  vRender();
+  keep ? scrollTo(0, y) : restoreScroll('videos');
+}
+const vNorm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function vFiltered() {
+  const q = vNorm(VF.q.trim());
+  return videoList().filter(v => (VF.f === 'all' || v.f === VF.f) && (!VF.d || v.d === VF.d) && (!q || vNorm(v.vt + ' ' + v.modName + ' ' + (VGROUPS.find(g => g.k === v.g) || {}).t).includes(q)));
+}
+const vOrdered = list => [...VGROUPS.flatMap(g => list.filter(v => v.g === g.k)), ...list.filter(v => !v.g)];
+function vRender() {
+  const list = vFiltered(), W = store.v || {};
+  const groups = VGROUPS.map(g => ({ ...g, items:list.filter(v => v.g === g.k) })).filter(g => g.items.length);
+  const other = list.filter(v => !v.g);
+  if (other.length) groups.push({ k:'autres', t:'Autres vidéos', s:'', icn:'play', items:other });
+  document.getElementById('vjump').innerHTML = groups.length > 1 ? groups.map(g => `<a href="javascript:void 0" onclick="document.getElementById('vg-${g.k}').scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="vdot ${g.f === 'secourisme' ? 'red' : 'blue'}"></span>${esc(g.t)} <small>${g.items.length}</small></a>`).join('') : '';
+  document.getElementById('vlist').innerHTML = groups.length ? groups.map(g => `<section class="mbox vgroup" id="vg-${g.k}">
+      <h3><span class="ic ${g.f === 'secourisme' ? 'red' : 'blue'}">${ic(g.icn)}</span><span><b>${esc(g.t)}</b><small>${esc(g.s)}</small></span>
+        <em>${g.items.filter(v => W[v.video]).length}/${g.items.length} vues</em></h3>
+      <div class="vgrid">${g.items.map(v => vCard(v, W)).join('')}</div></section>`).join('')
+    : `<p class="hint" style="text-align:center">Aucune vidéo ne correspond à « ${esc(VF.q)} ».</p>`;
+}
+function vCard(v, W) {
+  const ok = vAvail(v), seenIt = W[v.video];
+  return `<button class="vcard ${ok ? '' : 'off'} ${seenIt ? 'seen' : ''}" onclick="playVideo('${v.video}')">
+    <span class="vthumb">${v.youtubeId && ONLINE() ? `<img src="https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg" alt="" loading="lazy">` : ''}
+      <span class="vplay">${ic(ok ? 'play' : 'x')}</span>${seenIt ? `<span class="vseen">${ic('check')}Vue</span>` : ''}${!ok ? `<span class="vsoon">${ONLINE() ? 'Bientôt' : 'Hors ligne'}</span>` : ''}</span>
+    <span class="vtxt"><b>${esc(v.vt)}</b><small>${v.d ? `<span class="vday">${SDAYS[v.d].t}</span> ` : ''}${esc(v.modName.replace(/^Module (\d) · .*/, 'Secourisme · module $1'))}</small></span></button>`;
+}
+function playVideo(file) {
+  const list = vFiltered(), all = videoList();
+  const v = all.find(x => x.video === file); if (!v) return;
+  // ordre de lecture = ordre affiché à l'écran : thème après thème (VGROUPS), de haut en bas dans chaque thème
+  const seq = vOrdered(list.includes(v) ? list : all), i = seq.indexOf(v), prevV = seq[i - 1], nextV = seq[i + 1];
+  // lecture auto : vidéo suivante disponible ; après la dernière, on repart du début de la liste
+  upNextStop(); VNEXT = seq.slice(i + 1).find(vAvail) || seq.slice(0, i).find(vAvail) || null;
+  const g = VGROUPS.find(x => x.k === v.g);
+  if (vAvail(v)) { store.v = store.v || {}; store.v[v.video] = Date.now(); save(); }
+  let ov = document.getElementById('vplay');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'vplay'; ov.className = 'cours-ov'; /* clic hors du lecteur : rien (seule la croix ferme la vidéo) */ document.body.appendChild(ov); }
+  const player = useYT(v)
+    ? `<div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" id="vyt" title="${esc(v.vt)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+    : localPlayer(v.video, true);
+  ov.innerHTML = `<div class="cours-in vplay-in" role="dialog" aria-label="Vidéo">
+    <div class="cours-head"><span class="cours-t">${ic('play')}${esc(v.vt)}</span>
+      <button class="side-x" onclick="closeVideo()" aria-label="Fermer la vidéo">${ic('x')}</button></div>
+    <div class="vplay-body">${player}
+      <div class="vmeta">${g ? `<span class="chip">${esc(g.t)}</span>` : ''}<span class="chip">${esc(v.modName)}</span>${autoBtn()}</div>
+      ${v.description ? `<div class="desc">${v.description}</div>` : ''}
+      ${coursRefs(v, v.mod)}
+      <div class="nav">${prevV ? `<button class="btn" onclick="playVideo('${prevV.video}')">${ic('back')}<span class="hide-sm">${esc(prevV.vt)}</span><span class="show-sm">Précédente</span></button>` : '<span></span>'}
+        ${nextV ? `<button class="btn primary" onclick="playVideo('${nextV.video}')"><span class="hide-sm">${esc(nextV.vt)}</span><span class="show-sm">Suivante</span>${ic('next')}</button>` : ''}</div></div></div>`;
+  document.body.classList.add('cours-open');
+  
+  watchEnd(ov);
+}
+// ----- « Vidéo suivante » façon Netflix : à la fin d'une vidéo, encadré avec décompte de 10 s (✕ pour annuler) -----
+let VNEXT = null, UPT = null, UPDONE = false, VDUR = 0, VLAST = 0;
+function watchEnd(ov) {
+  UPDONE = false; VDUR = 0; VLAST = 0;
+  const fr = ov.querySelector('#vyt');
+  if (fr) fr.addEventListener('load', () => { // API YouTube par messages : on demande à être prévenu des changements d'état
+    const w = fr.contentWindow;
+    w.postMessage(JSON.stringify({ event:'listening', id:'vyt', channel:'widget' }), '*');
+    w.postMessage(JSON.stringify({ event:'command', func:'addEventListener', args:['onStateChange'], id:'vyt', channel:'widget' }), '*');
+  });
+  const vid = ov.querySelector('video'); if (vid) vid.addEventListener('ended', upNextShow);
+}
+addEventListener('message', e => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin || '')) return;
+  const fr = document.getElementById('vyt'); if (!fr || e.source !== fr.contentWindow) return; // messages d'un ancien lecteur : ignorés
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+  if (!d || !document.getElementById('vplay')) return;
+  if ((d.event === 'onStateChange' && d.info === 0) || (d.event === 'infoDelivery' && d.info && d.info.playerState === 0)) return upNextShow();
+  // les Shorts tournent en boucle sans état « terminé » : fin = dernière seconde atteinte, ou retour au début après la fin
+  if (d.event === 'infoDelivery' && d.info) {
+    if (d.info.duration) VDUR = d.info.duration;
+    const t = d.info.currentTime;
+    if (typeof t === 'number' && VDUR > 3) {
+      if (t >= VDUR - 0.8 || (VLAST > VDUR - 2.5 && t < 2)) upNextShow();
+      VLAST = t;
+    }
+  }
+});
+// lecture automatique (bouton on/off, mémorisé) : à la fin d'une vidéo, la suivante se lance aussitôt
+const autoOn = () => !!store.autoplay;
+function upNextShow() {
+  if (UPDONE || !VNEXT || !autoOn()) return; UPDONE = true;
+  playVideo(VNEXT.video);
+}
+function upNextStop() {}
+function toggleAuto() {
+  store.autoplay = !autoOn(); save();
+  document.querySelectorAll('.autobtn').forEach(b => { b.classList.toggle('on', autoOn()); b.setAttribute('aria-pressed', autoOn()); });
+}
+const autoBtn = () => `<button class="autobtn ${autoOn() ? 'on' : ''}" aria-pressed="${autoOn()}" onclick="toggleAuto()" title="Enchaîner automatiquement les vidéos"><span class="sw"></span>Lecture auto</button>`;
+function closeVideo() {
+  upNextStop();
+  const ov = document.getElementById('vplay'); if (ov) ov.remove();
+  if (!CV) document.body.classList.remove('cours-open');
+  if (document.getElementById('vlist')) { vRender(); restoreScroll('videos'); } // pastilles « Vue » à jour, même position
+}
+
+// ---------- accueil d'une formation ----------
+function home() {
+  if (!F || !DATA) return chooser();
+  S = null;
+  app.className = '';
+  document.body.classList.remove('session');
+  side.innerHTML = '';
+  const Q = allQ();
+  const seen = Q.filter(q => store.q[q.sid]).length, good = Q.filter(q => store.q[q.sid]?.last).length;
+  const mist = everyQ().filter(q => isMistake(q.sid)).length, nCours = coursQ().length;
+  const vids = DATA.modules.reduce((a, m) => a + m.steps.filter(s => s.type === 'video').length, 0);
+  bar.innerHTML = `<header class="hero"><div class="hero-in">
+    <div class="brand"><span class="logo">${ic(F.icon)}</span>${BRAND} ${F.label}
+      <button class="back" style="margin-left:auto;font-weight:600" onclick="chooser()">${ic('back')}Changer de module</button></div>
+    <h1>Révision des modules ${F.code}</h1>
+    <p>${(() => { const na = DATA.modules.filter(m => m.assessment).length; return `${DATA.modules.length - na} modules${na ? ' + test final' : ''}`; })()} · ${Q.length} questions · ${vids} vidéos</p>
+    <div class="stats">
+      <div class="stat"><b>${seen}/${Q.length}</b><span>questions vues</span></div>
+      <div class="stat"><b>${seen ? Math.round(good / seen * 100) + ' %' : '–'}</b><span>de réussite</span></div>
+      <div class="stat"><b>${mist}</b><span>erreur${mist > 1 ? 's' : ''} à revoir</span></div>
+      <div class="stat"><b>${good}</b><span>maîtrisées</span></div>
+    </div></div></header>`;
+  let h = resumeCard() + `<div class="actions" style="grid-template-columns:1fr">
+    <button class="action" onclick="openErrors('${FK}')"><span class="ic red">${ic('flag')}</span><span><b>Mon carnet d'erreurs</b><span>${mist ? mist + ' question' + (mist > 1 ? 's' : '') + ' à retravailler' : 'Aucune erreur pour l\'instant'}</span></span></button>
+  </div>
+  <div class="section-title"><h3>Modules</h3><a href="javascript:void 0" onclick="settings();return false">${ic('gear')} Paramètres</a></div><div class="grid">`;
+  for (const m of DATA.modules) {
+    const qs = m.steps.filter(isQ), nv = m.steps.filter(s => s.type === 'video').length;
+    const g = qs.filter(q => store.q[q.sid]?.last).length, sn = qs.filter(q => store.q[q.sid]).length;
+    const pct = sn ? Math.round(g / qs.length * 100) : null;
+    const best = store.runs[m.id], errs = qs.filter(q => isMistake(q.sid)).length;
+    h += `<div class="mod">
+      <div class="mod-head"><span class="mod-ic">${ic(MOD_IC[m.id] || 'book')}</span>
+        <div><div class="mod-name">${esc(m.name)}</div><div class="mod-meta">${qs.length} questions${nv ? ` · ${nv} vidéo${nv > 1 ? 's' : ''}` : ''}</div></div>
+        <div class="ring" title="Justes à la dernière tentative">${ring(pct, 52, 5, pctColor(pct))}<b>${pct == null ? '–' : pct + '%'}</b></div></div>
+      <div class="chips">${best != null ? `<span class="chip ${best >= 90 ? 'ok' : ''}">Mon meilleur : ${best} %</span>` : ''}
+        ${errs ? `<span class="chip ko">${errs} erreur${errs > 1 ? 's' : ''}</span>` : ''}${m.assessment ? '<span class="chip">90 % requis</span>' : ''}</div>
+      <div class="mod-btns">${hasCours(m.id) ? `<button class="btn grow" title="Manuel et fiches de ce module" onclick="openCours(${m.id})">${ic('book')}Cours</button>` : ''}
+        ${m.assessment ? '' : `<button class="btn grow" title="Intro, vidéos et questions dans l'ordre du site" onclick="startCourse(${m.id})">${ic('list')}Étapes</button>`}
+        <button class="btn primary grow" onclick="startQuiz(${m.id})">${ic('play')}Quiz</button>
+        ${errs ? `<button class="btn" title="Refaire mes erreurs" onclick="startQuiz(${m.id},true)">${ic('redo')}</button>` : ''}</div></div>`;
+  }
+  app.innerHTML = h + `</div><div class="foot">Usage personnel · contenu Aeroschool · progression enregistrée dans ce navigateur</div>`;
+  restoreScroll('home:' + FK);
+}
+// ---------- cours : manuel, fiches récap, fiches de révision (cours.js) ----------
+const COURS = window.COURS || null;
+const hasCours = id => !!(COURS && COURS.mods[id] && COURS.mods[id].length);
+let CV = null; // { mod, doc, page } : panneau ouvert
+const KIND_IC = { manuel:'book', recap:'doc', fiche:'list' };
+// « Manuel CCA PRATIQUE » du menu principal (id 3) : parties sécurité (5692) + secourisme (5025) du manuel, fusionnées
+if (COURS && !COURS.mods[3]) {
+  const parts = [5692, 5025].map(id => COURS.docs[id + '-manuel']).filter(Boolean);
+  if (parts.length) {
+    const m = new Map();
+    for (const d of parts) d.pages.forEach((p, i) => { if (!m.has(p)) m.set(p, [d.printed[i], d.labels[i]]); });
+    const pages = [...m.keys()].sort((a, b) => a - b);
+    COURS.docs['3-manuel'] = { ...parts[0], pages, printed: pages.map(p => m.get(p)[0]), labels: pages.map(p => m.get(p)[1]) };
+    COURS.mods[3] = ['3-manuel'];
+  }
+}
+function docName(d) {
+  if (d.kind === 'manuel') return 'Manuel';
+  if (d.kind === 'recap') return 'Fiches récap';
+  const n = [...new Set(d.labels.map(l => (/^Fiche (\d+)/.exec(l) || [])[1]).filter(Boolean))];
+  return n.length > 1 ? `Mes fiches ${n[0]} à ${n[n.length - 1]}` : n.length ? `Ma fiche ${n[0]}` : 'Mes fiches';
+}
+const pnum = (d, p) => String(d.printed[d.pages.indexOf(p)]);
+const pshort = s => s.replace(' (2ᵉ série)', ' bis');
+function docRange(d) { const a = pshort(String(d.printed[0])), b = pshort(String(d.printed[d.printed.length - 1])); return a === b ? `p. ${a}` : `p. ${a} à ${b}`; }
+// kinds : limiter les onglets (ex. ['manuel'] pour « Cours Sécurité » du premier écran)
+function openCours(modId, docKey, page, title, kinds) {
+  if (!hasCours(modId)) return;
+  const same = CV && CV.mod === modId;
+  kinds = kinds || (same && CV.kinds) || null;
+  const keys = COURS.mods[modId].filter(k => !kinds || kinds.includes(COURS.docs[k].kind));
+  if (!keys.includes(docKey)) docKey = keys[0];
+  const d = COURS.docs[docKey];
+  if (!d.pages.includes(page)) page = d.pages[0];
+  title = title || (same && CV.title) || 'Cours · ' + mod(modId).name;
+  CV = { mod: modId, doc: docKey, page, title, kinds };
+  let ov = document.getElementById('cours');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'cours'; ov.className = 'cours-ov'; ov.onclick = e => { if (e.target === ov) closeCours(); }; document.body.appendChild(ov); }
+  const src = `media/${encodeURIComponent(d.file)}#page=${page}`;
+  ov.innerHTML = `<div class="cours-in" role="dialog" aria-label="Cours">
+    <div class="cours-head"><span class="cours-t">${ic('book')}${esc(title)}</span>
+      <button class="side-x" onclick="closeCours()" aria-label="Fermer le cours">${ic('x')}</button></div>
+    <div class="cours-tabs">${keys.map(k => { const x = COURS.docs[k]; return `<button class="ctab ${k === docKey ? 'on' : ''}" onclick="openCours(${modId},'${k}')">${ic(KIND_IC[x.kind])}<span><b>${esc(docName(x))}</b><small>${docRange(x)}</small></span></button>`; }).join('')}</div>
+    <div class="cours-pages">${d.pages.map((p, i) => `<button class="cpg ${p === page ? 'on' : ''}" title="${esc(d.labels[i] || '')}" onclick="openCours(${modId},'${docKey}',${p})">${esc(pshort(String(d.printed[i])))}</button>`).join('')}
+      <a class="cpg ext" href="${src}" target="_blank" title="Ouvrir le PDF dans un nouvel onglet">${ic('ext')}Plein écran</a></div>
+    <div class="cours-cur">${d.kind === 'manuel' ? 'Manuel' : docName(d)} · p. ${esc(pshort(pnum(d, page)))}${d.labels[d.pages.indexOf(page)] ? ' · ' + esc(d.labels[d.pages.indexOf(page)]) : ''}</div>
+    <iframe class="cours-pdf" src="${src}&view=FitH" title="${esc(docName(d))}"></iframe></div>`;
+  document.body.classList.add('cours-open');
+}
+// rubrique « Cours » de l'accueil : tout le cours (docs du test final) + un accès par chapitre
+function coursSection() {
+  const ms = DATA.modules.filter(m => hasCours(m.id));
+  if (!ms.length) return '';
+  const all = ms.find(m => m.assessment), chap = ms.filter(m => !m.assessment);
+  const docs = all ? COURS.mods[all.id].map(k => COURS.docs[k]) : [];
+  return `<div class="section-title"><h3>${ic('book')} Cours et fiches</h3></div>
+    <div class="cours-home">
+      ${all ? `<div class="cours-all">${COURS.mods[all.id].map(k => { const d = COURS.docs[k]; return `<button class="action" onclick="openCours(${all.id},'${k}',null,'Tout le cours ${F.label}')">
+        <span class="ic ${d.kind === 'manuel' ? 'blue' : d.kind === 'recap' ? 'red' : 'amber'}">${ic(KIND_IC[d.kind])}</span>
+        <span><b>${d.kind === 'manuel' ? `Manuel · partie ${F.label}` : d.kind === 'recap' ? 'Fiches récap secourisme' : 'Fiches de révision Enzo'}</b><span>${docRange(d)} · ${d.pages.length} pages</span></span></button>`; }).join('')}</div>` : ''}
+      <div class="cours-chaps">${chap.map(m => `<button class="cchap" onclick="openCours(${m.id})"><span class="mod-ic">${ic(MOD_IC[m.id] || 'book')}</span><span><b>${esc(m.name)}</b><small>${docRange(COURS.docs[COURS.mods[m.id][0]])}</small></span></button>`).join('')}</div>
+    </div>`;
+}
+function closeCours() { const ov = document.getElementById('cours'); if (ov) ov.remove(); CV = null; if (!document.getElementById('vplay')) document.body.classList.remove('cours-open'); }
+// renvois d'une étape vers le cours : manuel en premier, puis fiche récap, puis ma fiche
+function coursRefs(step, modId) {
+  const refs = COURS && COURS.q[step.sid];
+  if (!refs || !hasCours(modId)) return '';
+  const order = { manuel:0, recap:1, fiche:2 };
+  const mine = refs.filter(r => COURS.mods[modId].includes(r.doc)).sort((a, b) => order[COURS.docs[a.doc].kind] - order[COURS.docs[b.doc].kind]);
+  // encadré « Dans ton manuel » : n° de page IMPRIMÉ dans le manuel papier (pas celui du PDF) + titre de la partie
+  const man = mine.find(r => COURS.docs[r.doc].kind === 'manuel');
+  const box = man ? manualBox(COURS.docs[man.doc], man.page, `openCours(${modId},'${man.doc}',${man.page})`) : '';
+  return box + `<div class="cours-links">${mine.filter(r => r !== man).map((r, i) => {
+    const d = COURS.docs[r.doc], p = pshort(pnum(d, r.page));
+    // n° de ma fiche : dernière page « Fiche N » avant (ou sur) la page visée
+    const fno = d.kind === 'fiche' ? d.labels.slice(0, d.pages.indexOf(r.page) + 1).map(l => (/^Fiche (\d+)/.exec(l) || [])[1]).filter(Boolean).pop() : null;
+    const label = d.kind === 'manuel' ? `Revoir dans le cours (manuel p. ${p})` : d.kind === 'recap' ? `Fiche récap p. ${p}` : fno ? `Ma fiche ${fno}` : `Mes fiches p. ${p}`;
+    return `<button class="btn" onclick="openCours(${modId},'${r.doc}',${r.page})">${ic(KIND_IC[d.kind])}${label}</button>`;
+  }).join('')}</div>`;
+}
+
+// renvoi obligatoire au cours sous chaque explication :
+//  - question du cours : citation exacte du manuel (vérifiée à la construction) + bouton vers la page
+//  - question des modules : bouton vers la page du manuel (+ fiches) qui en parle
+function manualTarget(page, mid) {
+  if (!COURS) return null;
+  const keys = m => (COURS.mods[m] || []).filter(k => COURS.docs[k].kind === 'manuel' && COURS.docs[k].pages.includes(page));
+  if (keys(mid)[0]) return [mid, keys(mid)[0]];
+  for (const m of Object.keys(COURS.mods)) if (keys(m)[0]) return [+m, keys(m)[0]];
+  return null;
+}
+// titre de la partie du manuel pour une page (index PDF), d'après les intitulés relevés dans cours.js
+function manualSection(page) {
+  for (const k in (COURS || {}).docs || {}) { const d = COURS.docs[k]; if (d.kind !== 'manuel') continue; const i = d.pages.indexOf(page); if (i >= 0 && d.labels[i]) return d.labels[i]; }
+  return '';
+}
+function manualBox(d, page, onclick) {
+  const sec = manualSection(page);
+  return `<div class="mref"><span class="mref-ic">${ic('book')}</span><span class="mref-t"><small>À revoir dans ton manuel</small>
+    <b>Manuel CCA PRATIQUE · page ${esc(pshort(pnum(d, page)))}</b>${sec ? `<span>${esc(sec)}</span>` : ''}</span>
+    <button class="btn primary" onclick="${onclick}">${ic('book')}Ouvrir</button></div>`;
+}
+function qRefs(q, mid) {
+  if (!q.cref || !q.cref.length) return coursRefs(q, mid);
+  const t = manualTarget(q.cref[0].page, mid);
+  const d = t && COURS.docs[t[1]];
+  // encadré page + partie (avec bouton), puis la ou les phrases exactes du manuel qui donnent la réponse
+  const box = d ? manualBox(d, q.cref[0].page, `openCours(${t[0]},'${t[1]}',${q.cref[0].page},'Manuel CCA PRATIQUE')`)
+    : `<div class="mref"><span class="mref-ic">${ic('book')}</span><span class="mref-t"><small>À revoir dans ton manuel</small><b>Manuel CCA PRATIQUE · page ${esc(pshort(String(q.cref[0].printed)))}</b></span></div>`;
+  return box + q.cref.map(r => `<div class="quote"><div class="src">${ic('book')}Manuel p. ${esc(pshort(String(r.printed)))}${manualSection(r.page) ? ' · ' + esc(manualSection(r.page)) : ''}</div>${r.quote ? `<q>${esc(r.quote)}</q>` : ''}</div>`).join('');
+}
+
+// ---------- paramètres : réinitialiser la progression ----------
+// (les identifiants d'étapes sont uniques sur le site de l'école : effacer un module ne touche pas aux autres)
+const resetMod = m => { delete store.runs[m.id]; m.steps.forEach(s => { delete store.q[s.sid]; delete store.err[s.sid]; }); coursQ().filter(q => q.mod === m.id).forEach(q => { delete store.q[q.sid]; delete store.err[q.sid]; }); };
+const modDone = m => m.steps.filter(s => isQ(s) && store.q[s.sid]).length;
+function settings() {
+  S = null; app.className = 'narrow';
+  document.body.classList.remove('session'); side.innerHTML = '';
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back" onclick="home()">${ic('back')}Modules</button>
+    <h2>PARAMÈTRES – ${F.label.toUpperCase()}</h2></div></div>`;
+  const total = DATA.modules.reduce((a, m) => a + modDone(m), 0);
+  app.innerHTML = `<div class="qcard"><h2 class="q-title">Réinitialiser la progression</h2>
+    <p class="hint" style="text-align:center">Efface les réponses enregistrées, les erreurs et le meilleur score du module choisi. L'autre formation n'est pas touchée.</p>
+    ${DATA.modules.map(m => { const n = modDone(m), nq = m.steps.filter(isQ).length; return `<div class="set-row">
+      <span class="mod-ic">${ic(MOD_IC[m.id] || 'book')}</span>
+      <div style="flex:1;min-width:0"><div class="mod-name">${esc(m.name)}</div><div class="mod-meta">${n ? `${n}/${nq} questions répondues` : 'Aucune progression'}${store.runs[m.id] != null ? ` · meilleur ${store.runs[m.id]} %` : ''}</div></div>
+      <button class="btn" onclick="askReset(${m.id})" ${n || store.runs[m.id] != null ? '' : 'disabled'}>${ic('trash')}Réinitialiser</button></div>`; }).join('')}
+    <div class="nav"><button class="btn" onclick="home()">${ic('back')}Retour</button>
+      <button class="btn danger" onclick="askReset('all')" ${total ? '' : 'disabled'}>${ic('trash')}Tout réinitialiser (${F.label})</button></div></div>`;
+  scrollTo(0, 0);
+}
+function askReset(which) {
+  const label = which === 'all' ? `toute la formation ${F.label}` : `le module « ${mod(which).name} »`;
+  if (!window.confirm(`Effacer la progression de ${label} ?\nCette action est définitive.`)) return;
+  (which === 'all' ? DATA.modules : [mod(which)]).forEach(resetMod);
+  save(); settings();
+}
+
+// ---------- carnet d'erreurs ----------
+// toutes les questions connues (les deux formations), par identifiant
+function knownQ() {
+  const out = new Map();
+  for (const [k, f] of Object.entries(FORMATIONS)) {
+    if (k === 'general' || !f.data) continue;
+    f.data.modules.forEach(m => m.steps.filter(isQ).forEach(s => { if (!out.has(String(s.sid))) out.set(String(s.sid), { ...s, mod:m.id, f:k, d:k === 'secourisme' ? stepDay(m.id, s.sid) : null }); }));
+    ((window.QUESTIONS_COURS || {})[k] || []).forEach(q => { if (!out.has(String(q.sid))) out.set(String(q.sid), { ...q, f:k, d:k === 'secourisme' ? coursDay(q) : null }); });
+  }
+  return out;
+}
+function errList() { const K = knownQ(); return Object.keys(store.err).map(id => K.get(id)).filter(Boolean); }
+const errCount = () => errList().length;
+function errNote() {
+  const a = S && S.eNew || 0, b = S && S.eOut || 0;
+  if (!a && !b) return '';
+  return `<p class="enote">${a ? `<b class="ko">${a}</b> erreur${a > 1 ? 's' : ''} notée${a > 1 ? 's' : ''} dans ton carnet` : ''}${a && b ? ' · ' : ''}${b ? `<b class="ok">${b}</b> erreur${b > 1 ? 's' : ''} éliminée${b > 1 ? 's' : ''}` : ''}</p>`;
+}
+function answerHTML(q) {
+  if (q.type === 'mcq' || q.type === 'truefalse') return `<ul class="eans">${q.options.filter(o => o.correct).map(o => `<li>${esc(o.text)}</li>`).join('')}</ul>`;
+  if (q.type === 'order') return `<ol class="eans">${q.items.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+  if (q.type === 'match') return `<ul class="eans">${q.pairs.map(p => `<li>${esc(p.left)} → ${esc(p.right)}</li>`).join('')}</ul>`;
+  if (q.type === 'hotspot') return `<ol class="eans">${(q.zones || []).map(z => `<li>${esc(z.name)}</li>`).join('')}</ol>`;
+  return '';
+}
+let EF = 'all', errFrom = null, errAsk = false;
+function errFilter(list) {
+  if (EF === 'securite' || EF === 'secourisme') return list.filter(q => q.f === EF);
+  if (/^j[123]$/.test(EF)) return list.filter(q => q.f === 'secourisme' && q.d === +EF[1]);
+  return list;
+}
+function openErrors(f) {
+  if (f !== undefined) { EF = f && FORMATIONS[f] && f !== 'general' ? f : 'all'; errFrom = FK ? 'home' : 'chooser'; }
+  errAsk = false;
+  // contexte d'affichage (renvois au manuel, menu de la série) : formation générale s'il y en a une
+  const ctx = FORMATIONS.general ? 'general' : Object.keys(FORMATIONS).find(k => FORMATIONS[k].data);
+  S = null; closeCours(); setFormation(EF === 'securite' || EF === 'secourisme' ? EF : /^j/.test(EF) ? 'secourisme' : ctx);
+  if (!F || !F.data) setFormation(ctx);
+  app.className = 'narrow'; document.body.classList.remove('session'); side.innerHTML = '';
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back" onclick="errBack()">${ic('back')}${errFrom === 'home' ? 'Modules' : 'Accueil'}</button>
+    <h2>MON CARNET D'ERREURS</h2></div></div>`;
+  renderErrors();
+}
+function errBack() { if (errFrom === 'home' && FK !== 'general') home(); else chooser(); }
+function renderErrors() {
+  const all = errList(), list = errFilter(all).sort((a, b) => store.err[b.sid].n - store.err[a.sid].n || store.err[b.sid].ts - store.err[a.sid].ts);
+  const forms = Object.keys(FORMATIONS).filter(k => k !== 'general' && FORMATIONS[k].data);
+  const opt = (v, t, n) => `<label><input type="radio" name="ef" ${EF === v ? 'checked' : ''} onchange="EF='${v}';renderErrors()">${t} <small>${n}</small></label>`;
+  const seg = [opt('all', 'Toutes', all.length), ...(forms.length > 1 ? forms.map(k => opt(k, FORMATIONS[k].label, all.filter(q => q.f === k).length)) : []),
+    ...(forms.includes('secourisme') ? [1, 2, 3].map(d => opt('j' + d, 'J' + d, all.filter(q => q.f === 'secourisme' && q.d === d).length)) : [])].join('');
+  const rows = list.map(q => { const e = store.err[q.sid];
+    return `<details><summary><span class="ecount" title="Ratée ${e.n} fois">×${e.n}</span><span class="rt">${esc(q.title)}</span>${e.ok ? `<span class="eprog" title="Bonnes réponses d'affilée">${e.ok}/${ERR_OUT}</span>` : ''}</summary>
+      <div class="rbody"><div class="expl"><strong class="h">${ic('check')}Réponse attendue</strong>${answerHTML(q)}</div>${q.explanation ? `<div class="expl"><strong class="h">${ic('bulb')}Explication</strong>${q.explanation}</div>` : ''}${qRefs(q, q.mod)}</div></details>`; }).join('');
+  app.innerHTML = `<div class="qcard setup"><h2 class="q-title">Mon carnet d'erreurs</h2>
+    <p class="ehint">Chaque question ratée est notée ici, avec le nombre de fois où tu l'as ratée. Elle sort du carnet après <b>${ERR_OUT} bonnes réponses d'affilée</b>.</p>
+    ${all.length ? `<div class="seg" style="justify-content:center">${seg}</div>` : ''}
+    <div class="btns" style="margin-top:16px">
+      ${list.length ? `<button class="btn primary" onclick="errDrill()">${ic('redo')}Retravailler ${list.length > 1 ? `ces ${list.length} erreurs` : 'cette erreur'}</button>` : ''}
+      ${list.length ? `<button class="btn danger" onclick="errClear()">${ic('trash')}${errAsk ? 'Confirmer : tout effacer ?' : 'Effacer ces erreurs'}</button>` : ''}</div>
+    ${list.length ? `<div class="report">${rows}</div>` : `<p class="ehint" style="margin-top:20px">✨ Aucune erreur à retravailler${EF !== 'all' ? ' ici' : ''}. Les questions ratées dans les modules, les QCM et les examens blancs arrivent ici automatiquement.</p>`}</div>`;
+  scrollTo(0, 0);
+}
+function errClear() {
+  if (!errAsk) { errAsk = true; renderErrors(); errAsk = true; return; }
+  errFilter(errList()).forEach(q => delete store.err[q.sid]); save(); errAsk = false; renderErrors();
+}
+function errDrill() {
+  const qs = errFilter(errList());
+  if (!qs.length) return;
+  const items = shuffle(qs).map(q => { const t = Math.random() < .5 && twinOf(q.sid); return t ? { ...t, twinOf:String(q.sid) } : q; });
+  S = { title:"Carnet d'erreurs – " + qs.length + ' question' + (qs.length > 1 ? 's' : ''), modId:null, mode:'quiz', train:true, items, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  render();
+}
+
+// ---------- session ----------
+let S = null;
+function startCourse(id) {
+  const m = mod(id);
+  S = { title:m.name, modId:id, mode:'course', items:[{type:'intro', html:m.intro, title:m.name}, ...m.steps], i:0, score:0, nq:0, res:{}, t0:Date.now() };
+  render();
+}
+function startQuiz(which, mistakesOnly) {
+  let qs, title, modId = null;
+  if (which === 'all') { qs = allQ(); title = 'Quiz complet'; }
+  else if (which === 'mistakes') { qs = everyQ().filter(q => isMistake(q.sid)); title = 'Mes erreurs'; }
+  else { const m = mod(which); modId = m.id; title = m.name + (mistakesOnly ? ' – erreurs' : ''); qs = m.steps.filter(isQ).map(s => ({...s, mod:m.id})); if (mistakesOnly) qs = qs.filter(q => isMistake(q.sid)); }
+  S = { title, modId: mistakesOnly ? null : modId, mode:'quiz', items:shuffle(qs), i:0, score:0, nq:0, res:{}, t0:Date.now() };
+  render();
+}
+// ---------- entraînement : paramétrage (source, modules, nombre, mode révision / examen) ----------
+let TRAIN = { src:'both', n:20, exam:false, mods:null, days:null, vids:true };
+try { TRAIN = { ...TRAIN, ...JSON.parse(localStorage.getItem('cca-train')) || {}, mods:null, days:null }; } catch (e) {}
+// raccourci du menu : QCM du secourisme d'un seul jour
+function trainDay(d) { openFormation('secourisme'); TRAIN.mods = null; TRAIN.days = [d]; trainSetup(true); }
+function trainPool() {
+  const src = dedupQ(TRAIN.src === 'cours' ? coursQ() : TRAIN.src === 'modules' ? allQ() : everyQ());
+  const byMod = TRAIN.mods ? src.filter(q => TRAIN.mods.includes(q.mod)) : src;
+  // jours : ne filtre que les questions du secourisme (celles de la sécurité n'ont pas de jour)
+  return TRAIN.days ? byMod.filter(q => !q.d || TRAIN.days.includes(q.d)) : byMod;
+}
+// fromStart : ouvert depuis le premier écran → « Retour » y ramène
+let trainFromStart = false;
+function trainSetup(fromStart) {
+  if (fromStart !== undefined) trainFromStart = !!fromStart;
+  const back = trainFromStart ? 'chooser()' : 'home()';
+  S = null; closeCours(); app.className = 'narrow';
+  document.body.classList.remove('session'); side.innerHTML = '';
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back" onclick="${back}">${ic('back')}${trainFromStart ? 'Accueil' : 'Modules'}</button>
+    <h2>ENTRAÎNEMENT – ${F.label.toUpperCase()}</h2></div></div>`;
+  const nC = coursQ().length, nM = allQ().length;
+  const mods = DATA.modules;
+  const sel = TRAIN.mods || mods.map(m => m.id);
+  app.innerHTML = `<div class="qcard setup"><h2 class="q-title">Paramétrer l'entraînement</h2>
+    <h3>Questions</h3>
+    <div class="seg" id="t-src">
+      ${[['both', 'Cours + modules', nC + nM], ['cours', 'Questions du cours', nC], ['modules', 'Questions des modules', nM]].map(([v, l, n]) =>
+        `<label><input type="radio" name="src" value="${v}" ${TRAIN.src === v ? 'checked' : ''}>${l} <small>(${n})</small></label>`).join('')}
+    </div>
+    <h3>Modules inclus</h3>
+    <div class="seg" id="t-mods">${mods.map(m => `<label><input type="checkbox" value="${m.id}" ${sel.includes(m.id) ? 'checked' : ''}>${esc(m.name.replace(/^Module (\d) · /, 'M$1 · '))}</label>`).join('')}</div>
+    ${FK === 'securite' ? '' : `<h3>Jours de formation · secourisme</h3>
+    <div class="seg" id="t-days">${[1, 2, 3].map(d => `<label title="${esc(SDAYS[d].s)}"><input type="checkbox" value="${d}" ${!TRAIN.days || TRAIN.days.includes(d) ? 'checked' : ''}>${SDAYS[d].t} <small>(${everyQ().filter(q => q.d === d).length})</small></label>`).join('')}</div>
+    <p class="hint" id="t-dayhint" style="margin:6px 0 0"></p>
+    <label class="vidfirst" id="t-vidbox"><input type="checkbox" id="t-vids" ${TRAIN.vids !== false ? 'checked' : ''}><span><b>${ic('play')} Apprendre avec les vidéos</b><span>Chaque vidéo du jour, suivie des questions sur le même thème. L'ordre des thèmes change à chaque fois.</span></span></label>`}
+    <h3>Nombre de questions</h3>
+    <div class="seg" id="t-n">${[20, 50, 75, 100, 0].map(n => `<label><input type="radio" name="n" value="${n}" ${TRAIN.n === n ? 'checked' : ''}>${n || 'Toutes'}</label>`).join('')}</div>
+    <h3>Mode</h3>
+    <div class="modebox" id="t-mode">
+      <label><input type="radio" name="mode" value="rev" ${TRAIN.exam ? '' : 'checked'}><span><b>Mode révision</b><span>Correction et explication juste après chaque réponse, avec le renvoi au manuel.</span></span></label>
+      <label><input type="radio" name="mode" value="exam" ${TRAIN.exam ? 'checked' : ''}><span><b>Mode examen</b><span>Aucune correction pendant le test. Score et correction détaillée à la fin.</span></span></label>
+    </div>
+    <p class="total" id="t-total"></p>
+    <div class="nav"><button class="btn" onclick="${back}">${ic('back')}Retour</button><button class="btn primary" id="t-go" onclick="startTrain()">${ic('play')}Commencer</button></div></div>`;
+  const sync = () => {
+    TRAIN.src = app.querySelector('#t-src input:checked').value;
+    const ch = [...app.querySelectorAll('#t-mods input:checked')].map(x => +x.value);
+    TRAIN.mods = ch.length === mods.length ? null : ch;
+    const dd = app.querySelector('#t-days') ? [...app.querySelectorAll('#t-days input:checked')].map(x => +x.value) : null;
+    TRAIN.days = !dd || dd.length === 3 ? null : dd;
+    const dh = app.querySelector('#t-dayhint'); if (dh) dh.textContent = (TRAIN.days || [1, 2, 3]).map(d => SDAYS[d].t + ' : ' + SDAYS[d].s).join(' · ');
+    TRAIN.n = +app.querySelector('#t-n input:checked').value;
+    TRAIN.exam = app.querySelector('#t-mode input:checked').value === 'exam';
+    const vb = app.querySelector('#t-vids'); if (vb) TRAIN.vids = vb.checked;
+    const vbox = app.querySelector('#t-vidbox'); if (vbox) vbox.style.display = TRAIN.days ? '' : 'none';
+    const pool = trainPool().length;
+    // nombres plus grands que la réserve : désactivés
+    app.querySelectorAll('#t-n input').forEach(x => { x.disabled = +x.value > pool; });
+    if (TRAIN.n > pool) { const ok = [...app.querySelectorAll('#t-n input')].filter(x => !x.disabled); const last = ok.filter(x => +x.value).pop() || ok[ok.length - 1]; last.checked = true; TRAIN.n = +last.value; }
+    const n = TRAIN.n ? Math.min(TRAIN.n, pool) : pool;
+    const nv = dayVideos().length;
+    app.querySelector('#t-total').textContent = pool ? `${nv ? nv + ' vidéo' + (nv > 1 ? 's' : '') + ', chacune suivie de ses questions · ' : ''}${n} question${n > 1 ? 's' : ''} tirée${n > 1 ? 's' : ''} au hasard parmi ${pool} · ${TRAIN.exam ? 'mode examen' : 'mode révision'}` : 'Aucune question avec ces réglages.';
+    document.getElementById('t-go').disabled = !pool;
+  };
+  app.querySelectorAll('.setup input').forEach(x => x.addEventListener('change', sync));
+  sync(); scrollTo(0, 0);
+}
+// ---- thèmes du secourisme : pages du manuel (n° de page du PDF) + vidéos de l'école qui en parlent ----
+// Sert à l'entraînement par jour : une vidéo, puis les questions du même thème ; l'ordre des thèmes change à chaque fois.
+const SCHAP = [
+  [1, 'Bilan et prise de pouls', [43, 44], [45723, 45724]],
+  [1, 'Tension artérielle', [45], [45728]],
+  [1, 'Hyperventilation', [46], [45730]],
+  [1, 'Extraction de siège et malaise vagal', [47, 50], [45733, 45734]],
+  [1, 'Coma et PLS', [51, 53], [45740, 45741]],
+  [1, "Obstruction chez l'adulte", [54, 56], [45750]],
+  [1, 'Obstruction chez le nourrisson', [57, 58], [45756]],
+  [1, 'ACR, DSA et RCP adulte avec matériel', [59, 66], [48491, 48506]],
+  [1, 'RCP adulte sans matériel', [67], [48488]],
+  [1, "RCP de l'enfant", [68, 69], [48496]],
+  [1, 'RCP du nourrisson', [70, 71], [48500, 48501]],
+  [2, 'Trousse, hygiène et corps étrangers', [72, 76], []],
+  [2, 'Bandages et plaie superficielle', [77, 79], [48462, 48463, 48466]],
+  [2, 'Hémorragies et garrot', [80, 83], [48471, 48474]],
+  [2, 'Brûlures et bandages occlusifs', [84, 87], [48478, 48464, 48465]],
+  [2, 'Emballages', [88, 89], [48483, 48484, 48485, 48486]],
+  [2, 'Fractures et fracture du doigt', [90, 91], [45785]],
+  [2, 'Fracture de la main', [92, 93], [45799]],
+  [2, 'Fracture du poignet', [94, 95], [45815]],
+  [3, "Fracture de l'avant-bras", [96, 97], [45829]],
+  [3, 'Écharpes', [98, 98, 102, 102], [45849]],
+  [3, 'Fracture du bras', [99], [45841]],
+  [3, "Luxation de l'épaule", [100, 101], [45845]],
+  [3, 'Fracture de la cheville', [103, 104], [45851]],
+  [3, 'Fracture de la jambe', [105, 106], [45855]],
+  [3, 'Entorses', [107], [45859, 45860]]
+].map(([d, t, pg, v], i) => ({ i, d, t, pg, v }));
+function chapOfPage(p) {
+  return SCHAP.find(c => { for (let k = 0; k < c.pg.length; k += 2) if (p >= c.pg[k] && p <= (c.pg[k + 1] ?? c.pg[k])) return true; return false; });
+}
+function chapOf(q) {
+  if (q.vsid) { const c = SCHAP.find(c => c.v.includes(q.vsid)); if (c) return c; }
+  let pages = (q.cref || []).map(c => c.page).filter(Boolean);
+  if (!pages.length && COURS && COURS.q[q.sid]) pages = COURS.q[q.sid].filter(r => COURS.docs[r.doc].kind === 'manuel').map(r => r.page);
+  const c = pages.length ? chapOfPage(Math.min(...pages)) || null : null;
+  // page 87 partagée entre brûlures et emballages
+  if (c && c.pg[0] === 84 && /emballage|triangle/i.test(q.title || '')) return SCHAP.find(x => x.pg[0] === 88);
+  // questions générales sur les fractures, vues le J2 (renvoi vers une page du J3) : thème « Fractures » du J2
+  if (c && q.d === 2 && c.d === 3) return SCHAP.find(x => x.pg[0] === 90);
+  return c;
+}
+// séance « vidéo puis ses questions » : thèmes des jours choisis, ordre mélangé
+function chapterItems(qs) {
+  const vids = dayVideos(), byV = new Map(vids.map(v => [v.sid, v]));
+  // thèmes avec vidéo dans un ordre mélangé ; thèmes sans vidéo (trousse…) à la fin
+  const pick = SCHAP.filter(c => TRAIN.days.includes(c.d));
+  const chs = [...shuffle(pick.filter(c => c.v.length)), ...pick.filter(c => !c.v.length)], left = new Set(qs);
+  const items = [];
+  chs.forEach(c => {
+    const mine = qs.filter(q => left.has(q) && chapOf(q) === c);
+    mine.forEach(q => left.delete(q));
+    const vs = c.v.map(id => byV.get(id)).filter(Boolean).map((v, k, a) => ({ ...v, part:`${c.t}${a.length > 1 ? ` · vidéo ${k + 1}/${a.length}` : ''}` }));
+    vs.forEach(v => byV.delete(v.sid));
+    items.push(...vs, ...shuffle(mine));
+  });
+  // vidéos ou questions sans thème reconnu : à la fin
+  return [...items, ...byV.values(), ...shuffle([...left])];
+}
+// au moins une question par thème qui a une vidéo (si la réserve en a), le reste au hasard
+function pickChapterQs(pool, n) {
+  if (!n || n >= pool.length) return pool;
+  const sh = shuffle(pool), out = new Set(shuffle(pool.filter(q => isMistake(q.sid))).slice(0, Math.ceil(n / 4)));
+  shuffle(SCHAP.filter(c => TRAIN.days.includes(c.d) && c.v.length)).forEach(c => { if (out.size < n) { const q = sh.find(q => !out.has(q) && chapOf(q) === c); if (q) out.add(q); } });
+  for (const q of sh) { if (out.size >= n) break; out.add(q); }
+  return [...out];
+}
+// tirage au hasard, avec environ 1 question sur 4 reprise du carnet d'erreurs (comme le CCA Slot)
+function withErrors(pool, n) {
+  if (!n || n >= pool.length) return shuffle(pool);
+  const errs = shuffle(pool.filter(q => isMistake(q.sid))).slice(0, Math.ceil(n / 4)), set = new Set(errs);
+  return shuffle([...errs, ...shuffle(pool.filter(q => !set.has(q))).slice(0, n - errs.length)]);
+}
+// vidéos du secourisme des jours choisis, dans l'ordre des modules
+function dayVideos() {
+  if (!TRAIN.days || TRAIN.vids === false || FK === 'securite') return [];
+  return videoList().filter(v => v.f === 'secourisme' && TRAIN.days.includes(v.d)).map(v => ({ ...v, type:'video', title:v.vt }));
+}
+function startTrain() {
+  const pool = trainPool();
+  if (!pool.length) return;
+  try { localStorage.setItem('cca-train', JSON.stringify({ src:TRAIN.src, n:TRAIN.n, exam:TRAIN.exam, vids:TRAIN.vids })); } catch (e) {}
+  const vids = dayVideos();
+  const qs = vids.length ? pickChapterQs(pool, TRAIN.n) : withErrors(pool, TRAIN.n);
+  const items = vids.length ? chapterItems(qs) : qs;
+  const days = TRAIN.days && FK !== 'securite' ? ' ' + TRAIN.days.map(d => SDAYS[d].t).join('+') : '';
+  S = { title:`${TRAIN.exam ? 'Examen blanc' : 'Entraînement'}${days} – ${vids.length ? vids.length + ' vidéos + ' : ''}${qs.length} questions`, modId:null, mode:'quiz', exam:TRAIN.exam, train:true,
+    items, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  render();
+}
+
+// ----- menu latéral -----
+let sideOpen = innerWidth > 900;
+try { const v = localStorage.getItem('cca-side'); if (v !== null && innerWidth > 900) sideOpen = v === '1'; } catch (e) {}
+function setSide(open) {
+  sideOpen = open;
+  document.body.classList.toggle('side-closed', !open);
+  if (innerWidth > 900) try { localStorage.setItem('cca-side', open ? '1' : '0'); } catch (e) {}
+}
+const STEP_IC = { intro:'flag', video:'pcircle', page:'book', pdf:'doc', mcq:'checklist', truefalse:'help', match:'dots', order:'reorder', hotspot:'shapes' };
+function renderSide() {
+  const atEnd = S.i >= S.items.length;
+  const li = (i, icon, label, extra) => {
+    // mode examen : pas de ✔/✘ avant la fin, juste « répondue »
+    const hide = S.exam && !S.done, r = hide ? undefined : S.res[i], cur = i === S.i;
+    const cls = ['step', cur ? 'cur' : '', r === true ? 'ok' : r === false ? 'ko' : (i < S.i || (hide && S.res[i] !== undefined)) ? 'seen' : ''].join(' ');
+    const dot = r === true ? ic('check') : r === false ? ic('x') : '';
+    return `<li class="${cls}" ${extra || `onclick="goTo(${i})"`} title="${esc(label)}"><span class="dot">${dot}</span><span class="sic">${ic(icon)}</span><span class="lbl">${esc(label)}</span></li>`;
+  };
+  side.innerHTML = `<div class="side-head"><span>${S.mode === 'quiz' ? 'Questions' : 'Étapes du module'}</span>
+    <button class="side-x" onclick="setSide(false)" aria-label="Fermer le menu">${ic('x')}</button></div>
+    <ol class="steps">${S.items.map((it, i) => li(i, STEP_IC[it.type] || 'help', it.type === 'intro' ? 'Introduction' : it.title)).join('')}
+    ${li(S.items.length, 'flag', 'Mes résultats')}</ol>`;
+  const c = side.querySelector('.step.cur'); if (c) c.scrollIntoView({ block:'nearest' });
+}
+function goTo(i) { S.i = i; if (innerWidth <= 900) setSide(false); render(); }
+function topbar() {
+  const pct = S.i >= S.items.length ? 100 : S.i / S.items.length * 100;
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back menu-btn" onclick="setSide(!sideOpen)" aria-label="Menu">${ic('menu')}</button><button class="back" onclick="askQuit()" aria-label="Quitter">${ic('back')}<span class="hide-sm">Quitter</span></button>
+    <h2>CCA PRATIQUE ${F.label.toUpperCase()} – ${esc(S.title.toUpperCase())}</h2>
+    ${(() => { const it = S.items[S.i], mid = (it && it.mod) || S.modId; if (!hasCours(mid)) return '';
+      let r = it && COURS.q[it.sid] && COURS.q[it.sid][0];
+      if (!r && it && it.cref) { const t = manualTarget(it.cref[0].page, mid); if (t && t[0] === mid) r = { doc:t[1], page:it.cref[0].page }; }
+      return `<button class="back" title="Ouvrir le cours de ce module" onclick="openCours(${mid}${r ? `,'${r.doc}',${r.page}` : ''})">${ic('book')}<span class="hide-sm">Cours</span></button>`; })()}<span class="live">${Math.min(S.i + 1, S.items.length)} / ${S.items.length}${S.nq ? (S.exam && !S.done ? ` · ${S.nq} répondue${S.nq > 1 ? 's' : ''}` : ` · ${S.score}/${S.nq} ✓`) : ''}</span>
+    ${S.i < S.items.length ? `<button class="back cont" onclick="mainAction()">Continuer${ic('next')}</button>` : ''}</div>
+    <div class="progress"><i style="width:${pct}%"></i></div></div>`;
+  document.body.classList.add('session');
+  document.body.classList.toggle('side-closed', !sideOpen);
+  document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+  renderSide();
+}
+
+function render() {
+  if (S.i >= S.items.length) return finish();
+  app.className = 'narrow';
+  topbar();
+  const it = S.items[S.i];
+  S.answered = false;
+  // mode examen : une question déjà répondue n'est pas rejouable ; sa correction n'apparaît qu'une fois le test terminé
+  if (S.exam && S.review[S.i]) {
+    const nav = `<div class="nav"><button class="btn" onclick="prev()" ${S.i ? '' : 'disabled'}>${ic('back')}Précédent</button><button class="btn primary" onclick="next()">${S.i + 1 < S.items.length ? `Suivante${ic('next')}` : 'Voir le résultat'}</button></div>`;
+    app.innerHTML = `<div class="qcard">${S.done ? S.review[S.i].html : `<div class="kicker"><span class="type">${ic('flag')}Examen</span></div><h2 class="q-title">${esc(it.title)}</h2>
+      <p class="hint" style="text-align:center">Réponse enregistrée. La correction s'affichera à la fin du test.</p>`}${nav}</div>`;
+    return scrollTo(0, 0);
+  }
+  let body = '';
+  if (it.type === 'intro') body = `<div class="kicker"><span class="type">${ic('book')}Introduction</span></div><h2 class="q-title">${esc(it.title)}</h2><div class="intro">${it.html}</div>`;
+  else if (it.type === 'video') body = `<div class="kicker"><span class="type">${ic('play')}Vidéo${it.part ? ` · ${esc(it.part)}` : ''}</span></div><h2 class="q-title">${esc(it.title)}</h2>
+      ${it.description ? `<div class="desc">${it.description}</div>` : ''}
+      ${useYT(it)
+        ? `<div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/${it.youtubeId}" title="${esc(it.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
+        : localPlayer(it.video, false)}
+      ${coursRefs(it, it.mod || S.modId)}`;
+  else if (it.type === 'page') body = `<div class="kicker"><span class="type">${ic('book')}Cours</span></div><h2 class="q-title">${esc(it.title)}</h2>
+      <div class="intro">${it.html || ''}</div>
+      ${it.youtube ? `<div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/${it.youtube}" title="${esc(it.title)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="file"><a href="https://www.youtube.com/watch?v=${it.youtube}" target="_blank" rel="noopener">${ic('ext')} Ouvrir la vidéo sur YouTube</a> (nécessite Internet)</p>` : ''}`;
+  else if (it.type === 'pdf') body = `<div class="kicker"><span class="type">${ic('doc')}Fiche récapitulative</span></div><h2 class="q-title">${esc(it.title)}</h2>
+      <div class="pdf-box"><iframe src="media/${encodeURIComponent(it.pdf)}#view=FitH" title="${esc(it.title)}"></iframe></div>
+      <p class="file"><a href="media/${encodeURIComponent(it.pdf)}" target="_blank">${ic('ext')} Ouvrir le PDF en plein écran</a></p>`;
+  else body = renderQ(it);
+  const nextBtn = isQ(it) ? `<button class="btn primary" id="check">${S.exam ? `Valider et continuer${ic('next')}` : 'Valider'}</button>` : `<button class="btn primary" onclick="next()">Continuer${ic('next')}</button>`;
+  const media = it.type === 'video' || it.type === 'pdf' || (it.type === 'page' && it.youtube);
+  app.innerHTML = `<div class="qcard${media ? ' media' : ''}">${body}<div id="fb"></div>
+    <div class="nav"><button class="btn" onclick="prev()" ${S.i ? '' : 'disabled'}>${ic('back')}Précédent</button>${nextBtn}</div></div>`;
+  if (isQ(it)) { bindQ(it); document.getElementById('check').onclick = () => S.answered ? next() : check(it); }
+  
+  scrollTo(0, 0);
+}
+// ----- quitter : confirmation avant de revenir à l'accueil (tous les modes) -----
+function askQuit() {
+  // session terminée (page de résultat) : rien à perdre, on sort directement
+  if (!S || S.i >= S.items.length) return quitNow();
+  if (document.getElementById('quitbox')) return;
+  const answered = Object.keys(S.res || {}).length;
+  const box = document.createElement('div');
+  box.id = 'quitbox'; box.className = 'quit-ov';
+  box.innerHTML = `<div class="quit-card" role="alertdialog" aria-modal="true" aria-labelledby="quit-t">
+    <span class="ic red">${ic('flag')}</span>
+    <h3 id="quit-t">Quitter ${S.exam ? "l'examen" : S.mode === 'course' ? 'le module' : 'le questionnaire'} ?</h3>
+    <p>${answered ? `Tu as répondu à ${answered} question${answered > 1 ? 's' : ''}. ` : ''}Ta progression est gardée : tu pourras reprendre là où tu en es depuis l'accueil (« Reprendre où tu en étais »).</p>
+    <div class="quit-btns"><button class="btn" id="quit-no">${ic('play')}Non, reprendre</button><button class="btn danger" onclick="quitNow()">${ic('back')}Oui, quitter</button></div></div>`;
+  box.addEventListener('click', e => { if (e.target === box) closeQuit(); });
+  document.body.appendChild(box);
+  const no = document.getElementById('quit-no'); no.onclick = closeQuit; no.focus();
+}
+function closeQuit() { const b = document.getElementById('quitbox'); if (b) b.remove(); }
+// bouton retour du téléphone pendant une vidéo : même confirmation que pour les QCM
+function askQuitVideo() {
+  if (document.getElementById('quitbox')) return;
+  const box = document.createElement('div');
+  box.id = 'quitbox'; box.className = 'quit-ov';
+  box.innerHTML = `<div class="quit-card" role="alertdialog" aria-modal="true" aria-labelledby="quit-t">
+    <span class="ic red">${ic('play')}</span>
+    <h3 id="quit-t">Quitter la vidéo ?</h3>
+    <p>Es-tu sûr de vouloir quitter la vidéo ? Tu reviendras à la liste des vidéos.</p>
+    <div class="quit-btns"><button class="btn" id="quit-no">${ic('play')}Non, continuer</button><button class="btn danger" onclick="closeQuit();closeVideo()">${ic('back')}Oui, quitter</button></div></div>`;
+  box.addEventListener('click', e => { if (e.target === box) closeQuit(); });
+  document.body.appendChild(box);
+  const no = document.getElementById('quit-no'); no.onclick = closeQuit; no.focus();
+}
+function quitNow() { closeQuit(); closeCours(); S = null; chooser(); }
+
+// bouton « Continuer » du haut, comme sur le site : valide la question ou passe à l'étape suivante
+function mainAction() { const b = document.getElementById('check'); if (b) b.click(); else next(); }
+function next() { S.i++; render(); }
+// ---------- reprise d'une série interrompue (fermeture de l'appli, retour, coupure) ----------
+// La série en cours est enregistrée à chaque étape ; une seule à la fois (la dernière commencée).
+const RKEY = 'cca-resume' + (APP ? '-' + APP : '');
+let resumeT = null;
+function saveSession() {
+  clearTimeout(resumeT);
+  if (!S || S.done || S.i >= S.items.length) return;
+  const snap = { fk:FK, at:Date.now(), S };
+  resumeT = setTimeout(() => { try { localStorage.setItem(RKEY, JSON.stringify(snap)); } catch (e) {} }, 120);
+}
+function dropSession() { clearTimeout(resumeT); try { localStorage.removeItem(RKEY); } catch (e) {} }
+function getSession() {
+  try { const r = JSON.parse(localStorage.getItem(RKEY)); if (r && r.S && r.S.items && r.S.items.length && FORMATIONS[r.fk] && FORMATIONS[r.fk].data) return r; } catch (e) {}
+  return null;
+}
+function resumeSession() {
+  const r = getSession(); if (!r) return;
+  closeCours(); setFormation(r.fk);
+  S = r.S; S.done = false;
+  S.t0 = (S.t0 || r.at) + (Date.now() - r.at); // le temps passé hors de l'appli ne compte pas
+  // question déjà validée au moment de la coupure : on repart à la suivante
+  if (S.res && S.res[S.i] !== undefined && !S.exam) S.i++;
+  if (S.exam && S.review && S.review[S.i]) S.i++;
+  render();
+}
+// entraînement « fiche » : la fiche à lire, puis toutes ses questions mélangées
+function startFiche() {
+  const FM = window.FICHE_MEDIC; if (!FM) return;
+  closeCours(); setFormation('secourisme');
+  const qs = (window.QUESTIONS_COURS.secourisme || []).filter(q => q.fiche);
+  S = { title:FM.title + ' – ' + qs.length + ' questions', modId:null, mode:'quiz', train:true,
+    items:[{ sid:'f:00', type:'page', title:'La fiche à connaître par cœur', html:FM.page }, ...shuffle(qs)], i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  render();
+}
+function abandonSession() { dropSession(); if (FK) home(); else chooser(); }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+// ---------- questions jumelles : même fait, autre formulation (paires de QDUP dont l'énoncé diffère) ----------
+// Le tirage normal n'en garde qu'une ; si on rate l'une, l'autre revient plus loin dans la même partie (« Rattrapage »).
+let TWINS = null;
+const qnorm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^\s*\d+\s*[-.)]\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function twinOf(sid) {
+  if (!TWINS) {
+    TWINS = new Map(); const K = knownQ();
+    for (const [d, k] of QDUP) { const a = K.get(k), b = K.get(d); if (!a || !b || qnorm(a.title) === qnorm(b.title)) continue;
+      (TWINS.get(k) || TWINS.set(k, []).get(k)).push(b); (TWINS.get(d) || TWINS.set(d, []).get(d)).push(a); }
+  }
+  const l = TWINS.get(String(sid)); return l && l.length ? l[Math.floor(Math.random() * l.length)] : null;
+}
+// question ratée : sa jumelle est insérée 2 questions plus loin, sans sortir du bloc de la vidéo en cours
+function addCatchUp(q) {
+  if (S.exam || S.mode !== 'quiz' || q.twinOf) return;
+  const t = twinOf(q.sid); if (!t) return;
+  if (S.items.some(x => String(x.sid) === String(t.sid))) return;
+  let end = S.items.length;
+  for (let k = S.i + 1; k < S.items.length; k++) if (!isQ(S.items[k])) { end = k; break; }
+  const pos = Math.min(S.i + 3, end);
+  S.items.splice(pos, 0, { ...t, twinOf:String(q.sid), catchUp:true });
+  // réponses déjà données plus loin (retour en arrière) : on décale leurs positions
+  for (const key of ['res', 'review']) { const o = S[key]; if (!o) continue; const n = {};
+    Object.keys(o).forEach(k => { n[+k >= pos ? +k + 1 : k] = o[k]; }); S[key] = n; }
+}
+// réponse à une jumelle : elle compte aussi pour l'erreur d'origine dans le carnet
+function creditTwin(q, ok) {
+  if (!q.twinOf) return;
+  const e = store.err[q.twinOf]; if (!e) return;
+  if (ok) { if (++e.ok >= ERR_OUT) delete store.err[q.twinOf]; }
+  else { e.n++; e.ok = 0; e.ts = Date.now(); }
+  save();
+}
+// encadré « Reprendre » (menu principal et accueil d'une formation)
+function resumeCard() {
+  const r = getSession(); if (!r) return '';
+  const T = r.S, nq = T.items.filter(isQ).length, done = Object.keys(T.res || {}).length;
+  const what = T.mode === 'course' ? `étape ${Math.min(T.i + 1, T.items.length)} sur ${T.items.length}` : `${done} question${done > 1 ? 's' : ''} répondue${done > 1 ? 's' : ''} sur ${nq}`;
+  return `<section class="mbox resume"><h3>${ic('play')}Reprendre où tu en étais</h3>
+    <div class="resume-in"><button class="action cours-pick wide" onclick="resumeSession()"><span class="ic amber">${ic('play')}</span><span><b>${esc(T.title)}</b><span>${what}${T.exam ? ' · examen blanc' : ''} · ${ago(r.at)}</span></span></button>
+    <button class="btn" onclick="abandonSession()">${ic('trash')}Abandonner</button></div></section>`;
+}
+// chaque affichage d'étape et chaque réponse validée sont enregistrés
+{ const r0 = render, c0 = check; render = function () { r0.apply(this, arguments); saveSession(); }; check = function () { const v = c0.apply(this, arguments); saveSession(); return v; }; }
+function prev() { if (S.i) { S.i--; render(); } }
+
+// ---------- questions ----------
+function head(q) {
+  const [icn, lab] = TYPE_LABEL[q.type];
+  const m = S.mode === 'quiz' && q.mod && !S.modId ? `<span>· ${esc(mod(q.mod).name)}</span>` : '';
+  const wasKo = isMistake(q.sid) ? '<span class="chip ko">ratée la dernière fois</span>' : '';
+  const src = q.catchUp ? '<span class="chip catch">Rattrapage</span>' : q.twinOf ? '<span class="chip catch">Autre formulation</span>' : q.source === 'cours' ? '<span class="chip cours">Question du cours</span>' : '';
+  return `<div class="kicker"><span class="type">${ic(icn)}${lab}</span>${m}${src}${wasKo}</div>
+    <h2 class="q-title">${esc(q.title)}</h2>${q.description ? `<div class="desc">${q.description}</div>` : ''}<div id="fbtop"></div>`;
+}
+const LET = 'ABCDEFGHIJ';
+function renderQ(q) {
+  if (q.type === 'mcq' || q.type === 'truefalse') {
+    // cases à cocher ou boutons radio exactement comme sur le site (aucun indice sur le nombre de réponses)
+    const multi = q.type === 'mcq' && q.input !== 'radio';
+    const base = q.options.map((o, k) => ({...o, k}));
+    const opts = q.type === 'truefalse' || S.mode === 'course' ? base : shuffle(base); // ordre du site en mode cours
+    q._shown = opts.map(o => o.k);
+    const cls = q.type === 'truefalse' ? ' class="tf"' : '';
+    return head(q) + `<div id="ans"${cls}>` +
+      opts.map((o, i) => `<label class="opt${multi ? ' multi' : ''}" data-k="${o.k}"><input type="${multi ? 'checkbox' : 'radio'}" name="o">${q.type === 'truefalse' ? '' : `<span class="letter">${LET[i]}</span>`}<span>${esc(o.text)}</span></label>`).join('') + '</div>';
+  }
+  if (q.type === 'match') {
+    const rights = [...new Set(q.pairs.map(p => p.right))];
+    const rows = q.pairs.map((p, k) => ({...p, k}));
+    return head(q) + `<div id="ans"><p class="hint">Associe chaque élément à sa correspondance</p>` + (S.mode === 'course' ? rows : shuffle(rows)).map(p => `<div class="match-row" data-k="${p.k}"><div class="l">${esc(p.left)}</div>
+      <select aria-label="${esc(p.left)}"><option value="">Choisir…</option>${shuffle(rights).map(r => `<option>${esc(r)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  }
+  if (q.type === 'order') {
+    let o; do { o = shuffle(q.items.map((t, k) => ({t, k}))); } while (q.items.length > 1 && o.every((x, i) => x.k === i));
+    q._order = o;
+    return head(q) + `<div id="ans"><p class="hint">Remets les étapes dans l'ordre avec les flèches</p><div id="olist"></div></div>`;
+  }
+  if (q.type === 'hotspot') {
+    q._clicks = [];
+    q._targets = shuffle(q.zones.map((z, k) => ({...z, k})));
+    return head(q) + `<p class="hint">Clique sur l'image pour chaque élément, dans l'ordre indiqué</p>
+      <div class="hs-wrap"><ul class="hs-list" id="hsl"></ul><div class="hs" id="hs"><img src="media/${encodeURIComponent(q.image)}" alt=""></div></div>
+      <div style="margin-top:8px"><button class="btn" id="hsundo">${ic('redo')}Annuler le dernier clic</button></div>`;
+  }
+}
+function bindQ(q) {
+  if (q.type === 'mcq' || q.type === 'truefalse') {
+    app.querySelectorAll('.opt').forEach(l => l.addEventListener('change', () => app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x.querySelector('input').checked))));
+  }
+  if (q.type === 'order') drawOrder(q);
+  if (q.type === 'hotspot') {
+    drawHs(q);
+    document.getElementById('hs').addEventListener('click', e => {
+      if (S.answered || q._clicks.length >= q._targets.length) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      q._clicks.push({ x:(e.clientX - r.left) / r.width * 100, y:(e.clientY - r.top) / r.height * 100 });
+      drawHs(q);
+    });
+    document.getElementById('hsundo').onclick = () => { if (!S.answered) { q._clicks.pop(); drawHs(q); } };
+  }
+}
+function drawOrder(q, res) {
+  document.getElementById('olist').innerHTML = q._order.map((o, i) => `<div class="order-item ${res ? (o.k === i ? 'good' : 'bad') : ''}"><span class="n">${i + 1}</span><span class="t">${esc(o.t)}</span>
+    ${res ? '' : `<button class="mv" onclick="mv(${i},-1)" ${i ? '' : 'disabled'} aria-label="monter">${ic('up')}</button><button class="mv" onclick="mv(${i},1)" ${i < q._order.length - 1 ? '' : 'disabled'} aria-label="descendre">${ic('down')}</button>`}</div>`).join('');
+}
+function mv(i, d) { const q = S.items[S.i]; const o = q._order; [o[i], o[i + d]] = [o[i + d], o[i]]; drawOrder(q); }
+function inZone(c, z) { const pad = 1.5; return c.x >= z.left - pad && c.x <= z.left + z.width + pad && c.y >= z.top - pad && c.y <= z.top + z.height + pad; }
+function drawHs(q, res) {
+  const hs = document.getElementById('hs');
+  hs.querySelectorAll('.pin,.z').forEach(x => x.remove());
+  document.getElementById('hsl').innerHTML = q._targets.map((t, i) => {
+    const st = res ? (inZone(q._clicks[i] || {x:-99, y:-99}, t) ? 'good' : 'bad') : i === q._clicks.length ? 'cur' : i < q._clicks.length ? 'done' : '';
+    return `<li class="${st}">${i + 1}. ${esc(t.name)}</li>`;
+  }).join('');
+  q._clicks.forEach((c, i) => { const p = document.createElement('div'); p.className = 'pin' + (res ? (inZone(c, q._targets[i]) ? ' good' : ' bad') : ''); p.style.left = c.x + '%'; p.style.top = c.y + '%'; p.textContent = i + 1; hs.appendChild(p); });
+  if (res) q._targets.forEach((t, i) => { const z = document.createElement('div'); z.className = 'z'; Object.assign(z.style, { left:t.left + '%', top:t.top + '%', width:t.width + '%', height:t.height + '%' }); z.textContent = i + 1; hs.appendChild(z); });
+}
+
+function check(q) {
+  let ok;
+  const ans = document.getElementById('ans');
+  const col = (title, items) => `<div class="col"><h3>${title}</h3>${items.join('')}</div>`;
+  if (q.type === 'mcq' || q.type === 'truefalse') {
+    const labels = [...app.querySelectorAll('.opt')];
+    if (!labels.some(l => l.querySelector('input').checked)) return;
+    const picked = new Set(labels.filter(l => l.querySelector('input').checked).map(l => +l.dataset.k));
+    ok = q.options.every((o, k) => o.correct === picked.has(k));
+    if (q.type === 'truefalse') {
+      // comme sur le site : seule la réponse donnée est affichée, entourée en vert ou rouge
+      labels.forEach(l => { const on = picked.has(+l.dataset.k); l.querySelector('input').disabled = true; l.classList.add('locked'); l.classList.remove('sel'); if (on) l.classList.add(ok ? 'good' : 'bad'); });
+    } else {
+      // comme sur le site : « Votre réponse » à gauche, « Réponse attendue » à droite
+      const box = (k, on, cls) => `<div class="ans-item ${cls}"><span class="cb ${q.input === 'radio' ? 'rd' : ''} ${on ? 'on' : ''}"></span><span>${esc(q.options[k].text)}</span></div>`;
+      ans.className = 'cols';
+      ans.innerHTML = col('Votre réponse', q._shown.map(k => box(k, picked.has(k), picked.has(k) ? (q.options[k].correct ? 'good' : 'bad') : ''))) +
+        col('Réponse attendue', q._shown.map(k => box(k, q.options[k].correct, '')));
+    }
+  } else if (q.type === 'match') {
+    const rows = [...app.querySelectorAll('.match-row')];
+    if (rows.some(r => !r.querySelector('select').value)) return;
+    const mine = rows.map(r => ({ p:q.pairs[+r.dataset.k], v:r.querySelector('select').value }));
+    ok = mine.every(x => x.v === x.p.right);
+    ans.className = 'cols';
+    ans.innerHTML = col('Réponse correcte', q.pairs.map(p => `<div class="ans-item">${esc(p.left)} => ${esc(p.right)}</div>`)) +
+      col('Votre réponse', q.pairs.map(p => { const x = mine.find(m => m.p === p); return `<div class="ans-item ${x.v === p.right ? 'good' : 'bad'}">${esc(p.left)} => ${esc(x.v)}</div>`; }));
+  } else if (q.type === 'order') {
+    ok = q._order.every((o, i) => o.k === i);
+    ans.className = 'cols';
+    ans.innerHTML = col('Proposition correcte', q.items.map((t, i) => `<div class="ans-item"><b class="num">${i + 1}</b>${esc(t)}</div>`)) +
+      col('Votre proposition', q._order.map((o, i) => `<div class="ans-item ${o.k === i ? 'good' : 'bad'}">${esc(o.t)}</div>`));
+  } else if (q.type === 'hotspot') {
+    if (q._clicks.length < q._targets.length) return;
+    ok = q._targets.every((t, i) => inZone(q._clicks[i], t));
+    drawHs(q, true);
+    document.getElementById('hsundo').remove();
+  }
+  S.answered = true; S.res[S.i] = ok;
+  const rv = Object.values(S.res); S.nq = rv.length; S.score = rv.filter(Boolean).length;
+  const had = isMistake(q.sid);
+  record(q.sid, ok);
+  if (!ok && !had) S.eNew = (S.eNew || 0) + 1;
+  if (ok && had && !isMistake(q.sid)) S.eOut = (S.eOut || 0) + 1;
+  if (q.twinOf) { const hadO = isMistake(q.twinOf); creditTwin(q, ok); if (hadO && !isMistake(q.twinOf)) S.eOut = (S.eOut || 0) + 1; }
+  if (!ok) addCatchUp(q);
+  topbar();
+  // comme sur le site : carte « Bonne / Mauvaise réponse » + explication, juste sous l'énoncé
+  document.getElementById('fbtop').innerHTML = `<div class="fbcard"><div class="feedback ${ok ? 'ok' : 'ko'}">${ic(ok ? 'check' : 'x')}${ok ? 'Bonne réponse' : 'Mauvaise réponse'}</div>` +
+    (q.explanation ? `<div class="expl"><strong class="h">${ic('bulb')}Explication</strong>${q.explanation}</div>` : '') +
+    qRefs(q, q.mod || S.modId) + '</div>';
+  // mode examen : on garde la correction de côté (affichée à la fin) et on passe directement à la suite
+  if (S.exam) {
+    const card = app.querySelector('.qcard').cloneNode(true);
+    const nav = card.querySelector('.nav'); if (nav) nav.remove();
+    card.querySelectorAll('input,select,button.mv').forEach(x => x.disabled = true);
+    S.review[S.i] = { ok, html: card.innerHTML.replace(/\sid="[^"]*"/g, '') };
+    return next();
+  }
+  const b = document.getElementById('check');
+  b.innerHTML = S.i + 1 < S.items.length ? `Question suivante${ic('next')}` : 'Voir le résultat';
+  b.focus();
+}
+
+// fin d'un examen blanc : score + correction détaillée de chaque question (réponse donnée, attendue, explication, manuel)
+function examFinish() {
+  S.done = true; dropSession();
+  topbar();
+  const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
+  const mins = Math.max(1, Math.round((Date.now() - (S.t0 || Date.now())) / 60000));
+  const skipped = S.items.length - S.nq, wrong = S.items.filter((q, i) => isQ(q) && S.res[i] === false).length;
+  const rows = S.items.map((q, i) => {
+    const r = S.review[i];
+    if (!r) return `<details data-ok="0"><summary><span class="rk ko">${ic('x')}</span><span class="rt">${i + 1}. ${esc(q.title)}</span><span class="chip">non répondue</span></summary></details>`;
+    return `<details data-ok="${r.ok ? 1 : 0}" ${r.ok ? '' : 'open'}><summary><span class="rk ${r.ok ? 'ok' : 'ko'}">${ic(r.ok ? 'check' : 'x')}</span><span class="rt">${i + 1}. ${esc(q.title)}</span></summary><div class="rbody">${r.html}</div></details>`;
+  }).join('');
+  app.innerHTML = `<div class="qcard result">
+    <h2 class="q-title">Résultat de l'examen blanc</h2>
+    <div class="outro-stats">
+      <div><span>Temps passé</span><b>${mins}m</b></div>
+      <div><span>Mon score</span>${pct != null ? `<div class="big-ring">${ring(pct, 120, 10, pctColor(pct))}<b>${pct} %</b></div>` : '<b>–</b>'}</div>
+    </div>
+    <p>${S.score} / ${S.items.length} bonnes réponses${skipped ? ` · ${skipped} non répondue${skipped > 1 ? 's' : ''}` : ''}</p>${errNote()}
+    <div class="btns">
+      ${wrong ? `<button class="btn primary" onclick="redoWrong()">${ic('redo')}${wrong > 1 ? `Refaire mes ${wrong} erreurs` : 'Refaire mon erreur'}</button>` : ''}
+      ${errCount() ? `<button class="btn" onclick="openErrors()">${ic('flag')}Mon carnet d'erreurs (${errCount()})</button>` : ''}
+      <button class="btn" onclick="trainSetup()">${ic('target')}Nouvel entraînement</button>
+      <button class="btn" onclick="home()">${ic('back')}Retour vers la formation</button></div>
+    <div class="report-bar"><span class="seg"><label><input type="radio" name="rf" checked onchange="filterReport(false)">Toutes les questions</label><label><input type="radio" name="rf" onchange="filterReport(true)">Seulement mes erreurs</label></span></div>
+    <div class="report">${rows}</div></div>`;
+  scrollTo(0, 0);
+}
+function filterReport(errOnly) { app.querySelectorAll('.report details').forEach(d => { d.style.display = errOnly && d.dataset.ok === '1' ? 'none' : ''; }); }
+
+function finish() {
+  if (S.exam) return examFinish();
+  dropSession();
+  topbar();
+  const pct = S.nq ? Math.round(S.score / S.nq * 100) : null;
+  if (S.mode === 'quiz' && S.modId && pct != null) { store.runs[S.modId] = Math.max(store.runs[S.modId] ?? 0, pct); save(); }
+  const wrong = S.items.filter((q, i) => isQ(q) && S.res[i] === false).length;
+  // page de fin calquée sur celle du site : « Vous avez terminé le module … », temps passé, score
+  const m = S.modId ? mod(S.modId) : null;
+  const ids = DATA.modules.map(x => x.id), nextId = m ? ids[ids.indexOf(m.id) + 1] : null;
+  const mins = Math.max(1, Math.round((Date.now() - (S.t0 || Date.now())) / 60000));
+  const nextBtn = nextId ? `<button class="btn primary" onclick="${S.mode === 'course' && !mod(nextId).assessment ? `startCourse(${nextId})` : `startQuiz(${nextId})`}">Passer au module suivant${ic('next')}</button>` : '';
+  app.innerHTML = `<div class="qcard result">
+    <h2 class="q-title">${m ? `Vous avez terminé le module ${esc(m.name.toUpperCase())}` : `Vous avez terminé : ${esc(S.title)}`}</h2>
+    <div class="outro-stats">
+      <div><span>Temps passé dans le module</span><b>${mins}m</b></div>
+      <div><span>Mon score</span>${pct != null ? `<div class="big-ring">${ring(pct, 120, 10, pctColor(pct))}<b>${pct} %</b></div>` : '<b>–</b>'}</div>
+    </div>
+    <p>${pct != null ? `${S.score} / ${S.nq} bonnes réponses${m && m.assessment ? (pct >= 90 ? ' · seuil de 90 % atteint' : ' · 90 % requis') : ''}` : 'Aucune question répondue.'}</p>${errNote()}
+    <div class="btns">
+      ${nextBtn}
+      ${wrong ? `<button class="btn ${nextBtn ? '' : 'primary'}" onclick="redoWrong()">${ic('redo')}${wrong > 1 ? `Refaire mes ${wrong} erreurs` : 'Refaire mon erreur'}</button>` : ''}
+      ${errCount() ? `<button class="btn" onclick="openErrors()">${ic('flag')}Mon carnet d'erreurs (${errCount()})</button>` : ''}
+      <button class="btn" onclick="${S.mode === 'quiz' ? 'restart()' : `startQuiz(${S.modId})`}">${ic(S.mode === 'quiz' ? 'shuffle' : 'play')}${S.mode === 'quiz' ? 'Recommencer' : 'Faire le quiz'}</button>
+      <button class="btn" onclick="home()">${ic('back')}Retour vers la formation</button></div></div>`;
+  scrollTo(0, 0);
+}
+function redoWrong() { const qs = S.items.filter((q, i) => isQ(q) && S.res[i] === false); S = { ...S, title:S.title.replace(/ – erreurs$/, '') + ' – erreurs', modId:null, mode:'quiz', items:shuffle(qs), i:0, score:0, nq:0, res:{}, review:{}, done:false, t0:Date.now() }; render(); }
+function restart() { S = { ...S, items:shuffle(S.items), i:0, score:0, nq:0, res:{}, review:{}, done:false, t0:Date.now() }; render(); }
+document.addEventListener('click', e => { if (S && innerWidth <= 900 && sideOpen && e.target === document.body) setSide(false); });
+addEventListener('resize', () => { if (S) document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px'); });
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('quitbox')) { if (e.key === 'Escape') { e.preventDefault(); closeQuit(); } return; }
+  if (CV) { if (e.key === 'Escape') closeCours(); return; }
+  if (document.getElementById('vplay')) return; // pendant une vidéo, seule la croix la ferme
+  if (!S || e.key !== 'Enter' || e.target.tagName === 'SELECT' || app.querySelector('.result')) return;
+  const b = document.getElementById('check'); if (b) b.click(); else { const c = app.querySelector('.nav .primary'); c && c.click(); }
+});
+// #securite / #secourisme dans l'adresse : on rouvre directement la formation (rafraîchissement, favori)
+// ----- bouton « retour » du téléphone / du navigateur (appli raccourci) -----
+// Hors du menu principal, on garde une entrée d'historique « piège » : le retour remonte d'un niveau dans le site
+// (fermer la vidéo / le cours, confirmer avant de quitter un quiz, revenir au module puis au menu) au lieu de fermer l'appli.
+let POP = false;
+const atRoot = () => !S && !FK && !document.getElementById('vlist') && !document.getElementById('vplay') && !CV && !document.getElementById('quitbox');
+function navTrap() { if (!atRoot() && !(history.state && history.state.trap)) history.pushState({ trap: 1 }, '', location.href); }
+function appBack() {
+  if (document.getElementById('quitbox')) return closeQuit();
+  if (document.getElementById('vplay')) return askQuitVideo();
+  if (CV) return closeCours();
+  if (S && S.i < S.items.length) return askQuit();
+  if (S) { S = null; return FK ? home() : chooser(); }
+  if (FK && !app.querySelector('.mod')) return home(); // paramètres / réglages d'entraînement → accueil du module
+  if (FK || document.getElementById('vlist')) return chooser();
+}
+addEventListener('popstate', () => {
+  saveScroll();
+  POP = true; setTimeout(() => { POP = false; }, 300);
+  appBack();
+  if (!atRoot()) history.pushState({ trap: 1 }, '', location.href);
+  else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+});
+// retour au menu par un bouton du site : on retire le piège pour qu'un seul « retour » ferme ensuite l'appli
+function dropTrap() { if (history.state && history.state.trap) { POP = true; setTimeout(() => { POP = false; }, 300); history.back(); } }
+// le site change d'écran (clics) : on pose le piège dès qu'on quitte le menu principal
+new MutationObserver(() => { if (!POP) navTrap(); }).observe(document.body, { childList: true });
+new MutationObserver(() => { if (!POP) navTrap(); }).observe(app, { childList: true });
+addEventListener('hashchange', () => { if (POP) return; const k = location.hash.slice(1); if (k === 'videos') { if (!document.getElementById('vlist')) openVideos(); return; } if (k !== (FK || '')) { if (FORMATIONS[k] && FORMATIONS[k].data) openFormation(k); else chooser(); } });
+const startKey = location.hash.slice(1);
+if (startKey === 'videos') openVideos(); else if (FORMATIONS[startKey] && FORMATIONS[startKey].data) openFormation(startKey); else chooser();
+navTrap();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>
+// Appuis accidentels au défilement (téléphone) : un toucher qui arrête un défilement en cours, ou un doigt qui a
+// glissé de plus de 10 px, ne doit pas ouvrir la boîte touchée. On bloque ce clic avant qu'il atteigne le bouton.
+(function tapGuard() {
+  let lastScroll = 0, sx = 0, sy = 0, moved = false, startedDuringScroll = false;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true, capture: true });
+  addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false;
+    startedDuringScroll = performance.now() - lastScroll < 120;
+  }, { passive: true, capture: true });
+  addEventListener('touchmove', e => {
+    const t = e.touches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) moved = true;
+  }, { passive: true, capture: true });
+  let lastTouchEnd = -1e9;
+  addEventListener('touchend', () => { lastTouchEnd = performance.now(); }, { passive: true, capture: true });
+  addEventListener('click', e => {
+    // seulement les clics qui suivent un toucher (Safari ne dit pas toujours pointerType) ; souris/clavier intacts
+    if (!e.isTrusted || performance.now() - lastTouchEnd > 800) return;
+    if (moved || startedDuringScroll) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  }, true);
+})();
+// Liquid Glass : réfraction des bords. Seul Chromium (Chrome, Edge) applique un filtre SVG en backdrop-filter ;
+// ailleurs on garde le verre CSS. Pour chaque taille de boîte, une carte de déplacement est dessinée : neutre au
+// centre, elle tire le fond vers l'intérieur près des bords (effet de lentille), selon la normale du rectangle arrondi.
+(function lgInit() {
+  const brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  if (!brands.some(b => /Chromium/.test(b.brand))) return;
+  if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;  const SEL = '.mbox,.action,.mod,.qcard:not(.media),.cchap,.hero .stat', NS = 'http://www.w3.org/2000/svg', SCALE = 56;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  const made = new Set();
+  function mapURL(w, h, r) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), px = img.data;
+    const E = Math.max(8, Math.min(24, Math.min(w, h) / 2.4)), cx = w / 2, cy = h / 2, hx = w / 2 - r, hy = h / 2 - r;
+    const sdf = (x, y) => { const qx = Math.abs(x - cx) - hx, qy = Math.abs(y - cy) - hy;
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, X = x + .5, Y = y + .5, d = -sdf(X, Y);
+      let R = 128, G = 128;
+      if (d < E) {
+        const gx = sdf(X + 1, Y) - sdf(X - 1, Y), gy = sdf(X, Y + 1) - sdf(X, Y - 1), L = Math.hypot(gx, gy) || 1;
+        const t = 1 - Math.max(d, 0) / E, m = t * t * (3 - 2 * t);            // montée douce vers le bord
+        R = 128 - (gx / L) * m * 127; G = 128 - (gy / L) * m * 127;           // vers l'intérieur
+      }
+      px[i] = R; px[i + 1] = G; px[i + 2] = 128; px[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    return c.toDataURL();
+  }
+  function apply(el) {
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (w < 8 || h < 8) return;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, w / 2, h / 2);
+    const id = `lg-${w}-${h}-${Math.round(r)}`;
+    if (!made.has(id)) {
+      made.add(id);
+      svg.insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage href="${mapURL(w, h, r)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${SCALE}" xChannelSelector="R" yChannelSelector="G"/></filter>`);
+    }
+    el.style.setProperty('--lg-bf', `url(#${id}) blur(var(--lg-blur)) saturate(190%) brightness(1.08)`);
+  }
+  const ro = new ResizeObserver(es => es.forEach(e => apply(e.target))), seen = new WeakSet();
+  const scan = () => document.querySelectorAll(SEL).forEach(el => { if (!seen.has(el)) { seen.add(el); ro.observe(el); } });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
+})();
+</script>
+<script>(function(){const f=()=>document.body.classList.toggle('has-frame',!!document.querySelector('iframe'));new MutationObserver(f).observe(document.body,{childList:true,subtree:true});f();})();</script>
+</body>
+</html>

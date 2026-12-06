@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+// versions « app » installables : secourisme.html et securite.html (copies de ce fichier, à côté de lui)
+window.APP_PATH = (location.pathname.match(/\/(secourisme|securite)\.html$/) || [])[1] || null;
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Révision CCA PRATIQUE</title>
@@ -10,7 +14,7 @@
 <link rel="icon" href="media/logo.svg" type="image/svg+xml">
 <link rel="icon" href="media/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<script>document.write('<link rel="manifest" href="' + (window.APP_PATH ? 'manifest-' + window.APP_PATH + '.webmanifest' : 'manifest.webmanifest') + '">');</script>
 <meta name="apple-mobile-web-app-title" content="CCA PRATIQUE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -524,7 +528,7 @@ if (window.MODULES && window.MODULES_SECOURISME) FORMATIONS.general = { label:'G
   data:{ modules:[...window.MODULES.modules, ...window.MODULES_SECOURISME.modules] },
   icons:{ ...FORMATIONS.securite.icons, ...FORMATIONS.secourisme.icons } };
 // ---- mode « app » : ?app=secourisme ou ?app=securite → une seule formation (raccourcis du bureau, toujours à jour) ----
-const APP = (k => FORMATIONS[k] && FORMATIONS[k].data && k !== 'general' ? k : null)(new URLSearchParams(location.search).get('app'));
+const APP = (k => FORMATIONS[k] && FORMATIONS[k].data && k !== 'general' ? k : null)(window.APP_PATH || new URLSearchParams(location.search).get('app'));
 if (APP) {
   for (const k of Object.keys(FORMATIONS)) if (k !== APP) delete FORMATIONS[k];
   if (window.QUESTIONS_COURS) for (const k of Object.keys(window.QUESTIONS_COURS)) if (k !== APP) delete window.QUESTIONS_COURS[k];
@@ -535,7 +539,7 @@ let FK = null, F = null, DATA = null, MOD_IC = {};
 function setFormation(k) {
   FK = k; F = k && FORMATIONS[k];
   DATA = F ? F.data : null; MOD_IC = F ? F.icons : {};
-  if (location.hash !== '#' + (k || '')) history.replaceState(history.state, '', k ? '#' + k : location.pathname + location.search);
+  if (location.hash !== '#' + (k || '')) history.replaceState(history.state, '', location.pathname + location.search + (k ? '#' + k : ''));
 }
 const app = document.getElementById('app'), bar = document.getElementById('bar'), side = document.getElementById('side');
 const QTYPES = ['mcq','truefalse','match','order','hotspot'];
@@ -786,7 +790,7 @@ function openVideos(keep) {
   const y = scrollY; if (!keep && !POP) delete SCROLL.videos; // ouverte depuis le menu : en haut
   S = null; setFormation(null);
   DATA = FORMATIONS.general ? FORMATIONS.general.data : null; // pour les renvois au cours (noms des modules)
-  history.replaceState(history.state, '', '#videos');
+  history.replaceState(history.state, '', location.pathname + location.search + '#videos');
   app.className = '';
   document.body.classList.remove('session');
   side.innerHTML = '';
@@ -827,7 +831,7 @@ function vRender() {
   const groups = VGROUPS.map(g => ({ ...g, items:list.filter(v => v.g === g.k) })).filter(g => g.items.length);
   const other = list.filter(v => !v.g);
   if (other.length) groups.push({ k:'autres', t:'Autres vidéos', s:'', icn:'play', items:other });
-  document.getElementById('vjump').innerHTML = groups.length > 1 ? groups.map(g => `<a href="#" onclick="document.getElementById('vg-${g.k}').scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="vdot ${g.f === 'secourisme' ? 'red' : 'blue'}"></span>${esc(g.t)} <small>${g.items.length}</small></a>`).join('') : '';
+  document.getElementById('vjump').innerHTML = groups.length > 1 ? groups.map(g => `<a href="javascript:void 0" onclick="document.getElementById('vg-${g.k}').scrollIntoView({behavior:'smooth',block:'start'});return false"><span class="vdot ${g.f === 'secourisme' ? 'red' : 'blue'}"></span>${esc(g.t)} <small>${g.items.length}</small></a>`).join('') : '';
   document.getElementById('vlist').innerHTML = groups.length ? groups.map(g => `<section class="mbox vgroup" id="vg-${g.k}">
       <h3><span class="ic ${g.f === 'secourisme' ? 'red' : 'blue'}">${ic(g.icn)}</span><span><b>${esc(g.t)}</b><small>${esc(g.s)}</small></span>
         <em>${g.items.filter(v => W[v.video]).length}/${g.items.length} vues</em></h3>
@@ -940,7 +944,7 @@ function home() {
   let h = resumeCard() + `<div class="actions" style="grid-template-columns:1fr">
     <button class="action" onclick="openErrors('${FK}')"><span class="ic red">${ic('flag')}</span><span><b>Mon carnet d'erreurs</b><span>${mist ? mist + ' question' + (mist > 1 ? 's' : '') + ' à retravailler' : 'Aucune erreur pour l\'instant'}</span></span></button>
   </div>
-  <div class="section-title"><h3>Modules</h3><a href="#" onclick="settings();return false">${ic('gear')} Paramètres</a></div><div class="grid">`;
+  <div class="section-title"><h3>Modules</h3><a href="javascript:void 0" onclick="settings();return false">${ic('gear')} Paramètres</a></div><div class="grid">`;
   for (const m of DATA.modules) {
     const qs = m.steps.filter(isQ), nv = m.steps.filter(s => s.type === 'video').length;
     const g = qs.filter(q => store.q[q.sid]?.last).length, sn = qs.filter(q => store.q[q.sid]).length;
