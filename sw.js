@@ -1,7 +1,7 @@
 /* Révision CCA : garde le site en mémoire pour qu'il s'ouvre sans réseau (vidéos YouTube exceptées).
    Réseau d'abord : en ligne, on a toujours la dernière version envoyée sur GitHub. */
-const C = "cca-revision-v2";
-const F = ["./", "index.html", "modules.js", "modules-secourisme.js", "cours.js", "questions-cours.js", "questions-plus.js",
+const C = "cca-revision-v3";
+const F = ["./", "index.html", "modules.js", "modules-secourisme.js", "module-fiche-medic.js", "cours.js", "questions-cours.js", "questions-plus.js",
   "manifest.webmanifest", "media/logo.svg", "media/icon-192.png", "media/bg-avion.png", "media/bg-mobile.png",
   ...[1, 2, 3, 4, 5].flatMap(k => ["media/bg/bg" + k + "-pc.webp", "media/bg/bg" + k + "-tel.webp"])];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(F)).catch(() => {})); self.skipWaiting(); });
