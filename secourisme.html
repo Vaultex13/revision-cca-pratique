@@ -698,7 +698,7 @@ function chooser() {
   const forms = Object.entries(FORMATIONS).filter(([, f]) => !f.hidden);
   const card = (onclick, icCls, icn, title, sub, extra = '') => `<button class="action cours-pick ${extra}" onclick="${onclick}"><span class="ic ${icCls}">${ic(icn)}</span><span><b>${title}</b><span>${sub}</span></span></button>`;
   // carte « fiche médicaments » : dans Modules pour l'app Secourisme, dans Entraînement pour le site complet
-  const ficheCard = () => window.FICHE_MEDIC && FORMATIONS.secourisme && FORMATIONS.secourisme.data ? card(`startFiche()`, 'red', 'list', window.FICHE_MEDIC.title, `La fiche puis ${window.FICHE_MEDIC.qs.length} questions · noms, posologies, contre-indications, précautions, 6 observations`, APP ? 'wide' : 'train') : '';
+  const ficheCard = () => window.FICHE_MEDIC && FORMATIONS.secourisme && FORMATIONS.secourisme.data ? card(`openFiche()`, 'red', 'list', window.FICHE_MEDIC.title, `Lire la fiche · QCM complet, médicaments, fracture, série rapide · ${window.FICHE_MEDIC.qs.length} questions`, APP ? 'wide' : 'train') : '';
   const modules = forms.map(([k, f]) => {
     const d = f.data, qs = d ? d.modules.flatMap(m => m.steps.filter(isQ)) : [];
     const good = qs.filter(q => store.q[q.sid]?.last).length;
@@ -1464,7 +1464,7 @@ function askQuitVideo() {
   document.body.appendChild(box);
   const no = document.getElementById('quit-no'); no.onclick = closeQuit; no.focus();
 }
-function quitNow() { closeQuit(); closeCours(); S = null; chooser(); }
+function quitNow() { closeQuit(); closeCours(); const f = S && S.fiche; S = null; f ? openFiche() : chooser(); }
 
 // bouton « Continuer » du haut, comme sur le site : valide la question ou passe à l'étape suivante
 function mainAction() { const b = document.getElementById('check'); if (b) b.click(); else next(); }
@@ -1494,13 +1494,49 @@ function resumeSession() {
   if (S.exam && S.review && S.review[S.i]) S.i++;
   render();
 }
-// entraînement « fiche » : la fiche à lire, puis toutes ses questions mélangées
-function startFiche() {
+// ---------- fiche « médicaments & fracture fermée » : son propre petit menu ----------
+const ficheQs = () => (window.QUESTIONS_COURS.secourisme || []).filter(q => q.fiche);
+const ficheCat = q => +String(q.sid).slice(2) <= 10 ? 'frac' : 'med';
+let ficheFrom = 'chooser';
+function ficheBar(back) {
+  bar.innerHTML = `<div class="topbar"><div class="topbar-in"><button class="back" onclick="${back}">${ic('back')}${back === 'openFiche()' ? 'Fiche' : 'Accueil'}</button><h2>${esc(window.FICHE_MEDIC.title.toUpperCase())}</h2></div></div>`;
+}
+function openFiche() {
   const FM = window.FICHE_MEDIC; if (!FM) return;
-  closeCours(); setFormation('secourisme');
-  const qs = (window.QUESTIONS_COURS.secourisme || []).filter(q => q.fiche);
-  S = { title:FM.title + ' – ' + qs.length + ' questions', modId:null, mode:'quiz', train:true,
-    items:[{ sid:'f:00', type:'page', title:'La fiche à connaître par cœur', html:FM.page }, ...shuffle(qs)], i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
+  if (!S && !FK) ficheFrom = 'chooser';
+  S = null; closeCours(); setFormation('secourisme');
+  app.className = 'narrow'; document.body.classList.remove('session'); side.innerHTML = '';
+  ficheBar('chooser()');
+  const qs = ficheQs(), nf = qs.filter(q => ficheCat(q) === 'frac').length, ne = qs.filter(q => isMistake(q.sid)).length;
+  const a = (fn, col, icn, t, sub) => `<button class="action" onclick="${fn}"><span class="ic ${col}">${ic(icn)}</span><span><b>${t}</b><span>${sub}</span></span></button>`;
+  app.innerHTML = `<div class="qcard setup"><h2 class="q-title">${esc(FM.title)}</h2>
+    <p class="ehint">Les 6 observations · nom, posologie, contre-indications et précautions des 4 médicaments.</p>
+    <div class="actions" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      ${a('ficheRead()', 'blue', 'doc', 'Lire la fiche', "Tout ce qu'il faut savoir par cœur")}
+      ${a("startFiche('all')", 'amber', 'target', 'QCM complet', `${qs.length} questions, ordre mélangé`)}
+      ${a("startFiche('med')", 'red', 'list', 'Médicaments', `${qs.length - nf} questions`)}
+      ${a("startFiche('frac')", 'red', 'shield', 'Fracture fermée', `${nf} questions · les 6 observations`)}
+      ${a("startFiche('quick')", 'amber', 'redo', 'Série rapide', '15 questions au hasard')}
+      ${a("startFiche('err')", 'red', 'flag', 'Mes erreurs sur la fiche', ne ? `${ne} à retravailler · sortent après ${ERR_OUT} bonnes réponses d'affilée` : "Aucune pour l'instant")}
+    </div></div>`;
+  scrollTo(0, 0);
+}
+function ficheRead() {
+  ficheBar('openFiche()');
+  app.innerHTML = `<div class="qcard"><div class="kicker"><span>${ic('doc')}Fiche</span></div><h2 class="q-title">La fiche à connaître par cœur</h2>${window.FICHE_MEDIC.page}
+    <div class="btns" style="margin-top:16px"><button class="btn" onclick="openFiche()">${ic('back')}Retour</button><button class="btn primary" onclick="startFiche('all')">${ic('target')}Lancer le QCM complet</button></div></div>`;
+  scrollTo(0, 0);
+}
+function startFiche(mode) {
+  const FM = window.FICHE_MEDIC; if (!FM) return;
+  setFormation('secourisme');
+  const all = ficheQs();
+  let qs = mode === 'med' || mode === 'frac' ? all.filter(q => ficheCat(q) === mode) : mode === 'err' ? all.filter(q => isMistake(q.sid)) : all;
+  if (!qs.length) return openFiche();
+  qs = shuffle(qs); if (mode === 'quick') qs = qs.slice(0, 15);
+  const label = { all:'QCM complet', med:'Médicaments', frac:'Fracture fermée', quick:'Série rapide', err:'Mes erreurs' }[mode] || 'QCM';
+  S = { title:`Fiche médicaments – ${label} – ${qs.length} question${qs.length > 1 ? 's' : ''}`, modId:null, mode:'quiz', train:true, fiche:mode,
+    items:qs, i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
   render();
 }
 function abandonSession() { dropSession(); if (FK) home(); else chooser(); }
@@ -1741,6 +1777,7 @@ function finish() {
       ${nextBtn}
       ${wrong ? `<button class="btn ${nextBtn ? '' : 'primary'}" onclick="redoWrong()">${ic('redo')}${wrong > 1 ? `Refaire mes ${wrong} erreurs` : 'Refaire mon erreur'}</button>` : ''}
       ${errCount() ? `<button class="btn" onclick="openErrors()">${ic('flag')}Mon carnet d'erreurs (${errCount()})</button>` : ''}
+      ${S.fiche ? `<button class="btn" onclick="openFiche()">${ic('list')}Menu de la fiche</button>` : ''}
       <button class="btn" onclick="${S.mode === 'quiz' ? 'restart()' : `startQuiz(${S.modId})`}">${ic(S.mode === 'quiz' ? 'shuffle' : 'play')}${S.mode === 'quiz' ? 'Recommencer' : 'Faire le quiz'}</button>
       <button class="btn" onclick="home()">${ic('back')}Retour vers la formation</button></div></div>`;
   scrollTo(0, 0);
