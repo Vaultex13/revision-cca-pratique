@@ -182,36 +182,48 @@ var CAS2=["Inconscient + respire → Heure TU reprise respiration","PLS","O2 4 l
 var CAS3=["Conscient + respire → Heure TU reprise respiration + conscience","Décubitus dorsal","O2 4 l/min","Couverture","Laisser le DSA branché","Surveillance 5′ : Conscience · Couleur · Pouls FRA 1′ · Respiration FRA 1′ · TA"];
 var noDSA=function(a){return a.filter(function(t){return !/DSA branché/.test(t)})};
 var DEP_E=["Bilan de conscience → le PAX est inconscient","Alerter CDB + DSA + BAVU + O2","Déshabiller","Bilan respiratoire sur 10″ (LVA + rien dans la bouche) → ne respire pas","Heure TU","5 BAB « starters »","× 5 séries : 15 MCE (1 main · 4 cm · 100 à 120 cp/min)","+ 2 BAB (LVA · pincer le nez · 1 volume buccal)","Puis bilan respi sur 10″ (LVA)"];
+var DSA_E=["15 MCE + 2 BAB en attendant le DSA","Arrivée du DSA : réduire l'intensité du choc si possible","Électrodes : 1 sur le thorax, 1 dans le dos entre les 2 omoplates","Analyse du DSA toutes les 2′"];
 var DEP_N=["Bilan de conscience → le PAX est inconscient","Alerter CDB + O2","Déshabiller","Bilan respiratoire sur 10″ (LVA + rien dans la bouche) → ne respire pas","Heure TU","5 BABN « starters »","× 5 séries : 15 MCE (2 doigts · 2 à 3 cm · 100 à 120 cp/min)","+ 2 BABN (LVA · bouche + nez · 1/2 volume buccal)","Puis bilan respi sur 10″ (LVA)"];
 var EQ=[
 {n:"Prise en charge PAX malade / blessé",e:"🩺",nf:1,r:{
  "Les 4 étapes":["Observer → suspecter","Alerter","Secourir","Surveillance des fonctions vitales toutes les 5′"],
  "Alerter":["Le RDC systématiquement","Le CDB si urgence vitale : inconscience, hémorragie","Le médecin PAX + carte pro","Le SAMU aéro par radio"],
  "Surveillance toutes les 5′":["Conscience","Coloration","Pouls FRA 1′","Respiration FRA 1′","TA"]}},
+{n:"3 cas d'évolution de la RCP",e:"🔀",nf:1,r:{
+ "Cas 1 · Inconscient + ne respire pas":["Continuer la RCP sauf si :","Reprise des fonctions vitales","Analyse / choc du DSA","Se faire relayer par un PNC","Se faire relayer par les secours à l'arrivée","Sur ordre d'un médecin PAX + carte pro","Sur ordre du SAMU aéro par radio"],
+ "Cas 2 · Inconscient + respire":["Heure TU reprise respiration","PLS","O2 4 l/min","Couverture","Laisser le DSA branché","Surveillance 5′ : Conscience · Couleur · Pouls FRA 1′ · Respiration FRA 1′ · TA"],
+ "Cas 3 · Conscient + respire":["Heure TU reprise respiration + conscience","Décubitus dorsal","O2 4 l/min","Couverture","Laisser le DSA branché","Surveillance 5′ : Conscience · Couleur · Pouls FRA 1′ · Respiration FRA 1′ · TA"]}},
 {n:"RCP adulte sans DSA",e:"🫀",nf:1,r:{
  "Évolution : ne respire toujours pas":DEP_A.concat(SERIES_A,CAS1),
  "Évolution : respire, reste inconscient":DEP_A.concat(SERIES_A,CAS2),
  "Évolution : se réveille et respire":DEP_A.concat(SERIES_A,CAS3)}},
-{n:"RCP adulte avec DSA",e:"⚡",nf:1,r:{
- "Choc indiqué":DEP_A.concat(DSA_DEB,["Choc","30 MCE + 2 BAB","Retour à l'analyse du DSA"]),
- "Choc non conseillé · ne respire pas":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS1),
- "Choc non conseillé · respire, inconscient":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS2),
- "Choc non conseillé · se réveille":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS3),
- "Rythmes cardiaques":["Rythme normal / sinusal → pas de choc","Fibrillation ventriculaire → choc","Absence de rythme / asystolie → pas de choc"]}},
-{n:"RCP enfant",e:"👦",nf:1,r:{
+{n:"RCP adulte avec DSA",e:"⚡",nf:1,r:(function(){var r={},S=[["♂ Homme","raser + sécher"],["♀ Femme","soutif + sécher"]];
+ S.forEach(function(s){var deb=["MCE ∞ en attendant le DSA","Arrivée du DSA : "+s[1],"Analyse du DSA toutes les 2′"],nc="Choc non conseillé → bilan respi sur 10″ (LVA)";
+  r[s[0]+" · choc indiqué"]=DEP_A.concat(deb,["Choc","30 MCE + 2 BAB","Retour à l'analyse du DSA"]);
+  r[s[0]+" · choc non conseillé · ne respire pas"]=DEP_A.concat(deb,[nc],CAS1);
+  r[s[0]+" · choc non conseillé · respire, inconscient"]=DEP_A.concat(deb,[nc],CAS2);
+  r[s[0]+" · choc non conseillé · se réveille"]=DEP_A.concat(deb,[nc],CAS3)});
+ r["Rythmes cardiaques"]=["Rythme normal / sinusal → pas de choc","Fibrillation ventriculaire → choc","Absence de rythme / asystolie → pas de choc"];return r})()},
+{n:"RCP enfant sans DSA",e:"👦",nf:1,r:{
  "Évolution : ne respire toujours pas":DEP_E.concat(CAS1),
  "Évolution : respire, reste inconscient":DEP_E.concat(CAS2),
  "Évolution : se réveille et respire":DEP_E.concat(CAS3)}},
-{n:"RCP nourrisson",e:"👶",nf:1,r:{
+{n:"RCP enfant avec DSA",e:"🔋",nf:1,r:{
+ "Choc indiqué":DEP_E.slice(0,6).concat(DSA_E,["Choc","15 MCE + 2 BAB","Retour à l'analyse du DSA"]),
+ "Choc non conseillé · ne respire pas":DEP_E.slice(0,6).concat(DSA_E,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS1),
+ "Choc non conseillé · respire, inconscient":DEP_E.slice(0,6).concat(DSA_E,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS2),
+ "Choc non conseillé · se réveille":DEP_E.slice(0,6).concat(DSA_E,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS3),
+ "Le DSA chez l'enfant":["Utilisable dans les mêmes conditions que pour l'adulte","Si le DSA peut réduire l'intensité du choc : l'activer","1ʳᵉ électrode sur le thorax","2ᵉ électrode dans le dos, entre les 2 omoplates"]}},
+{n:"RCP nourrisson sans DSA",e:"👶",nf:1,r:{
  "Évolution : ne respire toujours pas":DEP_N.concat(CAS1),
  "Évolution : respire, reste inconscient":DEP_N.concat(noDSA(CAS2)),
  "Évolution : se réveille et respire":DEP_N.concat(noDSA(CAS3))}},
-{n:"Arrêt de la RCP",e:"⏹️",nf:1,r:{
- "Quand peut-on arrêter ?":["Reprise des fonctions vitales","Analyse / choc du DSA","Se faire relayer par un PNC","Se faire relayer par les secours à l'arrivée","Sur ordre d'un médecin PAX + carte pro","Sur ordre du SAMU aéro par radio"]}},
-{n:"Obstruction",e:"🫁",nf:1,r:{
- "Partielle · corps expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Corps expulsé : ∅"],
- "Partielle · corps non expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Corps non expulsé : Conscience · Coloration · Pouls radial FRA 1′ · Respi FRA 1′"],
- "Totale":["Le PAX ne peut pas parler, tousser, respirer","+ mains portées au cou + cyanose","Pas d'alerte = agir immédiatement !","Alterner 1 à 5 claques dorsales et 1 à 5 compressions abdominales","O2 4 l/min","Avis médical à l'arrivée"]}},
+{n:"Obstruction partielle enfant / adulte",e:"🫁",nf:1,r:{
+ "Corps expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Si corps expulsé : ∅"],
+ "Corps non expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Si corps non expulsé : Conscience · Coloration · Pouls radial FRA 1′ · Respi FRA 1′"]}},
+{n:"Obstruction totale enfant / adulte",e:"🆘",nf:1,r:{
+ "Déroulé":["Le PAX ne peut pas parler, tousser, respirer","+ mains portées au cou + cyanose","Pas d'alerte = agir immédiatement !","Alterner 1 à 5 claques dorsales et 1 à 5 compressions abdominales","O2 4 l/min","Avis médical à l'arrivée"],
+ "Signes":["Ne peut pas parler","Ne peut pas tousser","Ne peut pas respirer","Mains portées au cou","Cyanose"]}},
 {n:"Crise d'hyperventilation",e:"🌬️",nf:1,r:{
  "Elle se calme":["Observations : respiration rapide, fourmillements mains, crampes → suspecter une crise d'hyperventilation","Alerter le RDC","Isoler / calmer","Sac Vovo ou masque O2 non branché"],
  "Elle s'aggrave":["Observations : respiration rapide, fourmillements mains, crampes → suspecter une crise d'hyperventilation","Alerter le RDC","Isoler / calmer","Sac Vovo ou masque O2 non branché","Si aggravation → appel médecin"],
