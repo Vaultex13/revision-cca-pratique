@@ -1,0 +1,619 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0614"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="CCA Procédures">
+<title>CCA Slot Procédures</title>
+<meta name="robots" content="noindex, nofollow"><link rel="manifest" href="manifest-slot-procedures.webmanifest"><link rel="icon" href="slot-icon-192.png"><link rel="apple-touch-icon" href="slot-icon-192.png">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600;800&display=swap">
+<style>html,body{overscroll-behavior-y:none}
+/* Machine à sous de casino : cabinet sombre, ampoules qui défilent, or et néon. Thème sombre unique, volontaire. */
+:root{color-scheme:dark;--bg:#0a0612;--cab:#1a0f2e;--cab2:#2a1648;--gold:#ffc83d;--gold2:#ff9f1c;--neon:#ff3d9a;--cyan:#3de0ff;--ok:#3ddc84;--ko:#ff5a5a;--ink:#fff;--mute:#cbbfe6;
+--disp:"Bungee","Arial Black",Impact,sans-serif;--f:"Inter","Segoe UI",system-ui,Roboto,Arial,sans-serif}
+[hidden]{display:none!important}*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 var(--f);background:radial-gradient(120% 70% at 50% -10%,#3a1466 0%,#120826 55%,#0a0612 100%) fixed;
+ padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));padding-bottom:max(40px,calc(env(safe-area-inset-bottom,0px) + 24px));overflow-x:hidden}
+.wrap{max-width:620px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tright{display:flex;gap:6px;align-items:center}
+.ibtn{position:relative;height:40px;min-width:40px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,61,.35);color:#fff;font:800 13px var(--f);padding:0 10px;cursor:pointer;white-space:nowrap}
+.ibtn .badge{position:absolute;top:-7px;right:-7px;background:var(--ko);color:#fff;border-radius:99px;font-size:11px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.logo{white-space:nowrap;font-family:var(--disp);font-size:24px;letter-spacing:1px;background:linear-gradient(180deg,#fff6c8,var(--gold) 45%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,200,61,.55))}
+.logo small{display:block;font-family:var(--f);font-size:11px;letter-spacing:2px;color:var(--mute);-webkit-text-fill-color:var(--mute);filter:none}
+.hud{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{background:rgba(0,0,0,.35);border:1px solid rgba(255,200,61,.35);border-radius:12px;padding:4px 6px;text-align:center;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.chip b{display:block;font-family:var(--disp);font-size:17px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.chip span{font-size:10.5px;letter-spacing:1px;color:var(--mute);text-transform:uppercase}
+/* cabinet */
+.cab{position:relative;border-radius:26px;padding:18px 16px 16px;background:linear-gradient(180deg,var(--cab2),var(--cab));border:3px solid #6b3fb0;box-shadow:0 0 0 4px #1a0f2e,0 0 40px rgba(255,61,154,.25),inset 0 2px 0 rgba(255,255,255,.12)}
+.bulbs{position:absolute;inset:5px;border-radius:22px;pointer-events:none}
+.bulbs i{position:absolute;width:8px;height:8px;border-radius:50%;background:#5b3a1a;box-shadow:none}
+.bulbs i.on{background:#fff3b0;box-shadow:0 0 8px 3px rgba(255,200,61,.9)}
+.title{text-align:center;font-family:var(--disp);font-size:15px;letter-spacing:3px;color:var(--neon);text-shadow:0 0 6px var(--neon),0 0 18px rgba(255,61,154,.6);margin:2px 0 10px}
+.machine{display:flex;gap:10px;align-items:stretch}
+.reels{flex:1;display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:8px;background:#05030a;border-radius:16px;padding:8px;border:2px solid #3b2364;box-shadow:inset 0 0 22px rgba(0,0,0,.9);position:relative}
+.reels::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(255,61,154,.7),transparent);pointer-events:none}
+.reel{height:150px;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#cfc6e0 0%,#fff 22%,#fff 78%,#cfc6e0 100%);position:relative}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:38px;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#05030a,rgba(5,3,10,0))}.reel::after{bottom:0;background:linear-gradient(rgba(5,3,10,0),#05030a)}
+.strip{will-change:transform}
+.cell{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;color:#1a0f2e}
+.cell .ic{font-size:40px;line-height:1.1}
+.cell .pic{height:78px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.scen{text-align:left;background:rgba(255,200,61,.08);border-left:3px solid var(--gold);border-radius:10px;padding:8px 12px;margin-top:10px}.scen p{margin:3px 0;color:#fff}.scen b{color:var(--gold)}.scen .say{color:var(--mute);font-style:italic;font-size:13px}
+.cell .lb{font-weight:800;font-size:12.5px;line-height:1.15;margin-top:4px}
+.cell .mx{font-family:var(--disp);font-size:24px;color:#c2185b}
+.reel.spin .strip{filter:blur(3px)}
+.reel.land{animation:land .35s ease-out}
+@keyframes land{0%{transform:translateY(-8px)}60%{transform:translateY(4px)}100%{transform:none}}
+.lab{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:8px;margin-top:6px;padding:0 8px;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);text-align:center}
+/* lever */
+.lever{width:46px;position:relative;cursor:grab;touch-action:none;user-select:none}
+.lever .base{position:absolute;bottom:18px;left:8px;width:30px;height:46px;border-radius:8px;background:linear-gradient(90deg,#666,#ddd,#777);box-shadow:inset 0 0 4px #000}
+.lever .arm{position:absolute;left:19px;bottom:52px;width:8px;height:110px;border-radius:4px;background:linear-gradient(90deg,#888,#fff,#888);transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.lever .ball{position:absolute;left:-11px;top:-26px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9ac8,#ff1f6b 55%,#8a0033);box-shadow:0 0 16px rgba(255,61,154,.8)}
+.lever.pulled .arm{transform:scaleY(-.35);transition:transform .18s ease-in}
+.spinbtn{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;padding:14px;font-family:var(--disp);font-size:20px;letter-spacing:2px;color:#2a1300;cursor:pointer;
+ background:linear-gradient(180deg,#fff3b0,var(--gold) 40%,var(--gold2));box-shadow:0 6px 0 #a35d00,0 10px 24px rgba(255,159,28,.45);transition:transform .08s}
+.spinbtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #a35d00,0 6px 14px rgba(255,159,28,.35)}
+.spinbtn:disabled{filter:grayscale(.7) brightness(.7);cursor:default}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 6px 0 #a35d00,0 0 34px rgba(255,200,61,.95)}}
+/* panel */
+.panel{margin-top:14px;border-radius:20px;padding:16px;background:rgba(20,10,38,.85);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.mission{text-align:center}
+.mission .k{font-size:11px;letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.mission h2{font-family:var(--disp);font-size:22px;margin:4px 0 2px;color:#fff;text-shadow:0 0 12px rgba(61,224,255,.5)}
+.mission .def{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;font-weight:800;background:rgba(255,61,154,.18);border:1px solid var(--neon);color:#ffd0e6}
+.mission p{color:var(--mute);margin:8px 0 0}
+.timer{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:12px 0 2px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold),var(--ko));transform-origin:left}
+.tnum{text-align:center;font-family:var(--disp);font-size:30px;color:var(--gold)}
+.tnum.hot{color:var(--ko);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#6a4ff0,#4a2fd0);box-shadow:0 4px 0 #2a168a}
+.btn.alt{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.2)}
+.btn.go{background:linear-gradient(180deg,#4bf09a,#1fb868);color:#052814;box-shadow:0 4px 0 #0d7a40}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.ans{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.a{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border-radius:12px;padding:10px 12px;cursor:pointer;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.14);color:#fff;font:600 14px var(--f);transition:transform .12s,background .15s}
+.a .n{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.14)}
+.a.on{background:rgba(61,220,132,.18);border-color:var(--ok)}.a.on .n{background:var(--ok);color:#052814}
+.a:active{transform:scale(.98)}
+.a.off{background:rgba(255,90,90,.12);border-color:rgba(255,90,90,.5)}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+.win{text-align:center}
+.win .big{font-family:var(--disp);font-size:46px;line-height:1;background:linear-gradient(180deg,#fff6c8,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,200,61,.7))}
+.win .msg{font-family:var(--disp);font-size:18px;letter-spacing:2px;margin-top:4px}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,2px) rotate(-.6deg)}40%{transform:translate(6px,-2px) rotate(.6deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,-1px)}}
+.flash{position:fixed;inset:0;pointer-events:none;z-index:40;background:radial-gradient(circle,rgba(255,220,120,.55),rgba(255,61,154,0) 70%);animation:fl .7s ease-out forwards}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
+.jack{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:46;font-family:var(--disp);font-size:54px;color:var(--gold);text-shadow:0 0 20px var(--gold2),0 0 50px var(--neon);pointer-events:none;animation:jk 1.6s ease-out forwards;white-space:nowrap}
+@keyframes jk{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(3deg);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(.9);opacity:0}}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,2,12,.7);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal .box{max-width:360px;width:100%;border-radius:20px;padding:20px;background:#1a0f2e;border:2px solid #6b3fb0;text-align:center}
+.modal h3{font-family:var(--disp);margin:0 0 6px;font-size:18px}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(5,2,12,.88);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px max(12px,env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.sheet[hidden]{display:none}
+.sheet .in{max-width:620px;margin:0 auto}
+.shd{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;margin:0 -12px;background:#0b0614;z-index:2}
+.shd h2{flex:1;margin:0;font-family:var(--disp);font-size:20px;color:var(--gold)}
+.ecard{background:rgba(20,10,38,.92);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px;margin-top:10px}
+.ehead{display:flex;gap:10px;align-items:center}
+.ehead .im{width:46px;height:46px;flex:none;display:grid;place-items:center;font-size:30px;background:#fff;border-radius:10px}
+.ehead .im img{max-width:42px;max-height:42px;object-fit:contain}
+.ehead .t{flex:1;min-width:0;font-weight:800;line-height:1.25}
+.ehead .t small{display:block;color:var(--gold);font-weight:700}
+.fails{background:rgba(255,90,90,.18);border:1px solid var(--ko);color:#ffd0d0;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.eli{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:9px;font-size:13.5px;margin-top:5px;background:rgba(255,255,255,.04);border:1px solid transparent}
+.eli .n{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.12)}
+.eli.ko{background:rgba(255,90,90,.14);border-color:rgba(255,90,90,.55)}.eli.ko .n{background:var(--ko)}
+.eli .x{margin-left:auto;padding-left:6px;color:#ffb0b0;font-weight:800;font-size:12px;white-space:nowrap}
+.ecard .row{margin-top:10px}.ecard .btn{padding:9px 14px;font-size:14px}
+.ecard details{margin-top:6px;font-size:13px;color:var(--mute)}.ecard summary{cursor:pointer}
+.cfgtop{text-align:center}.cfgtop b{font-family:var(--disp);color:var(--gold);font-size:20px}
+.cfgfam{margin:18px 2px 0;font-weight:800;color:var(--gold);font-size:14px;letter-spacing:.5px}
+.cfgq.dim{opacity:.55}
+.cfgm{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0;font:inherit}
+.cfgm .t{flex:1;min-width:0;font-weight:800;line-height:1.25}.cfgm .t small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.cfgm .im{width:42px;height:42px;flex:none;display:grid;place-items:center;font-size:26px;background:#fff;border-radius:10px}.cfgm .im img{max-width:38px;max-height:38px;object-fit:contain}
+.sw{flex:none;width:46px;height:27px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--ok)}.sw.on i{left:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip2{padding:6px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);font:600 12.5px var(--f);color:var(--mute);cursor:pointer;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.chip2.on{background:rgba(61,220,132,.16);border-color:var(--ok);color:#fff;text-decoration:none}
+.sec{margin:14px 2px 2px;padding:5px 10px;border-radius:8px;background:rgba(255,200,61,.12);border-left:3px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.3px;text-align:left}
+.ecard .sec{margin-top:10px}
+.errnote{margin-top:10px;padding:8px 10px;border-radius:12px;font-size:13.5px;text-align:center;background:rgba(255,200,61,.12);border:1px solid rgba(255,200,61,.45)}
+.errnote.ok{background:rgba(61,220,132,.14);border-color:var(--ok)}
+.rtag{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:rgba(255,90,90,.18);border:1px solid var(--ko);color:#ffd0d0}
+.mini{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:var(--mute)}
+.mini button{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:12px}
+.btn:focus-visible,.a:focus-visible,.spinbtn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media (max-width:420px){.cell .ic{font-size:32px}.cell .pic{height:78px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.scen{text-align:left;background:rgba(255,200,61,.08);border-left:3px solid var(--gold);border-radius:10px;padding:8px 12px;margin-top:10px}.scen p{margin:3px 0;color:#fff}.scen b{color:var(--gold)}.scen .say{color:var(--mute);font-style:italic;font-size:13px}
+.cell .lb{font-size:11px}.cell .mx{font-size:19px}.lever{width:36px}.logo{font-size:17px}.logo small{font-size:9px;letter-spacing:1px}.chip b{font-size:14px}.chip span{font-size:9px}}
+@media (min-width:900px){.wrap{max-width:680px}body{font-size:16px}}
+@media (min-width:900px) and (min-height:700px){body{padding-top:28px}}
+@media (prefers-reduced-motion:reduce){.pulse,.tnum.hot{animation:none}}
+</style>
+</head><body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="wrap">
+ <div class="top">
+  <div class="logo">CCA SLOT<small>PROCÉDURES SECOURISME</small></div>
+  <div class="tright"><button class="ibtn" id="errBtn" aria-label="Mes erreurs">📕 Erreurs<span class="badge" id="errN" hidden>0</span></button><button class="ibtn" id="cfgBtn" aria-label="Réglages" title="Réglages" style="font-size:19px">⚙️</button><button class="ibtn" id="sndTop" aria-label="Son">🔊</button></div>
+  <div class="hud"><div class="chip"><b id="pts">0</b><span>Points</span></div><div class="chip"><b id="combo">×0</b><span>Série</span></div><div class="chip"><b id="best">0</b><span>Record</span></div></div>
+ </div>
+ <div class="cab" id="cab">
+  <div class="bulbs" id="bulbs"></div>
+  <div class="title">★ TIRE LE MANCHE ★</div>
+  <div class="machine">
+   <div style="flex:1;min-width:0">
+    <div class="reels">
+     <div class="reel" id="r0"><div class="strip"></div></div>
+     <div class="reel" id="r1"><div class="strip"></div></div>
+     <div class="reel" id="r2"><div class="strip"></div></div>
+    </div>
+    <div class="lab"><span>Procédure</span><span>Variable</span><span>Défi</span></div>
+   </div>
+   <div class="lever" id="lever" aria-label="Tirer le manche" role="button" tabindex="0"><div class="base"></div><div class="arm"><div class="ball"></div></div></div>
+  </div>
+  <button class="spinbtn pulse" id="spin">TIRER 🎰</button>
+ </div>
+ <div class="panel" id="panel">
+  <div class="mission"><div class="k">Comment jouer</div><h2>Déroule la procédure à voix haute</h2>
+  <p>Tire le manche : la machine choisit une procédure (RCP adulte, enfant, nourrisson, obstruction, hyperventilation…), une variable (choc ou pas, il se réveille ou non, partielle ou totale…) et un défi. Annonce tout le déroulé à voix haute, du début à la fin, comme devant l'examinateur, en mimant les gestes si tu peux. Puis coche chaque étape annoncée. Avec le défi « Dans l'ordre », l'ordre compte. Plus le défi est dur, plus ça rapporte.</p>
+  <p style="font-size:12.5px">Défis : 🎯 Classique ×1 · 🔢 Dans l'ordre ×2 · ⏱️ Chrono 30 s ×2 · ⚡ Chrono 15 s ×3 · 💰 Jackpot ×5</p></div>
+  <div class="mini"><span id="stats">0 tirage</span><button id="snd">🔊 Son activé</button></div>
+ </div>
+</div>
+<div class="sheet" id="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<div class="modal" id="rmodal" hidden><div class="box"><h3>Tout remettre à zéro ?</h3><p style="color:var(--mute)">Points, série, record, nombre de tirages <b>et</b> carnet d'erreurs seront effacés. Impossible de revenir en arrière.</p><div class="row"><button class="btn alt" id="rNo">Non, garder</button><button class="btn" id="rYes" style="background:linear-gradient(180deg,#ff6b6b,#d63a3a);box-shadow:0 4px 0 #8a1a1a">Oui, tout effacer</button></div></div></div>
+<div class="modal" id="modal" hidden><div class="box"><h3>Quitter ce tirage ?</h3><p style="color:var(--mute)">Les points de ce tirage seront perdus.</p><div class="row"><button class="btn alt" id="mNo">Non, continuer</button><button class="btn" id="mYes">Oui, quitter</button></div></div></div>
+<script>
+var IMG={};
+var DEP_A=["Bilan de conscience → le PAX est inconscient","Alerter CDB + DSA + O2 + BAVU","Déshabiller","Bilan respiratoire sur 10″ (LVA + rien dans la bouche) → ne respire pas","Heure TU"];
+var SERIES_A=["× 5 séries : 30 MCE (2 mains · milieu sternum · 5 à 6 cm · 100 à 120 cp/min)","+ 2 BAB (LVA · pincer le nez · jusqu'au soulèvement du thorax)","Puis bilan respi sur 10″ (LVA)"];
+var DSA_DEB=["MCE ∞ en attendant le DSA","Arrivée du DSA : ♂ raser + sécher · ♀ soutif + sécher","Analyse du DSA toutes les 2′"];
+var CAS1=["Inconscient + ne respire pas → continuer la RCP"];
+var CAS2=["Inconscient + respire → Heure TU reprise respiration","PLS","O2 4 l/min","Couverture","Laisser le DSA branché","Surveillance 5′ : Conscience · Couleur · Pouls FRA 1′ · Respiration FRA 1′ · TA"];
+var CAS3=["Conscient + respire → Heure TU reprise respiration + conscience","Décubitus dorsal","O2 4 l/min","Couverture","Laisser le DSA branché","Surveillance 5′ : Conscience · Couleur · Pouls FRA 1′ · Respiration FRA 1′ · TA"];
+var noDSA=function(a){return a.filter(function(t){return !/DSA branché/.test(t)})};
+var DEP_E=["Bilan de conscience → le PAX est inconscient","Alerter CDB + DSA + BAVU + O2","Déshabiller","Bilan respiratoire sur 10″ (LVA + rien dans la bouche) → ne respire pas","Heure TU","5 BAB « starters »","× 5 séries : 15 MCE (1 main · 4 cm · 100 à 120 cp/min)","+ 2 BAB (LVA · pincer le nez · 1 volume buccal)","Puis bilan respi sur 10″ (LVA)"];
+var DEP_N=["Bilan de conscience → le PAX est inconscient","Alerter CDB + O2","Déshabiller","Bilan respiratoire sur 10″ (LVA + rien dans la bouche) → ne respire pas","Heure TU","5 BABN « starters »","× 5 séries : 15 MCE (2 doigts · 2 à 3 cm · 100 à 120 cp/min)","+ 2 BABN (LVA · bouche + nez · 1/2 volume buccal)","Puis bilan respi sur 10″ (LVA)"];
+var EQ=[
+{n:"Prise en charge PAX malade / blessé",e:"🩺",nf:1,r:{
+ "Les 4 étapes":["Observer → suspecter","Alerter","Secourir","Surveillance des fonctions vitales toutes les 5′"],
+ "Alerter":["Le RDC systématiquement","Le CDB si urgence vitale : inconscience, hémorragie","Le médecin PAX + carte pro","Le SAMU aéro par radio"],
+ "Surveillance toutes les 5′":["Conscience","Coloration","Pouls FRA 1′","Respiration FRA 1′","TA"]}},
+{n:"RCP adulte sans DSA",e:"🫀",nf:1,r:{
+ "Évolution : ne respire toujours pas":DEP_A.concat(SERIES_A,CAS1),
+ "Évolution : respire, reste inconscient":DEP_A.concat(SERIES_A,CAS2),
+ "Évolution : se réveille et respire":DEP_A.concat(SERIES_A,CAS3)}},
+{n:"RCP adulte avec DSA",e:"⚡",nf:1,r:{
+ "Choc indiqué":DEP_A.concat(DSA_DEB,["Choc","30 MCE + 2 BAB","Retour à l'analyse du DSA"]),
+ "Choc non conseillé · ne respire pas":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS1),
+ "Choc non conseillé · respire, inconscient":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS2),
+ "Choc non conseillé · se réveille":DEP_A.concat(DSA_DEB,["Choc non conseillé → bilan respi sur 10″ (LVA)"],CAS3),
+ "Rythmes cardiaques":["Rythme normal / sinusal → pas de choc","Fibrillation ventriculaire → choc","Absence de rythme / asystolie → pas de choc"]}},
+{n:"RCP enfant",e:"👦",nf:1,r:{
+ "Évolution : ne respire toujours pas":DEP_E.concat(CAS1),
+ "Évolution : respire, reste inconscient":DEP_E.concat(CAS2),
+ "Évolution : se réveille et respire":DEP_E.concat(CAS3)}},
+{n:"RCP nourrisson",e:"👶",nf:1,r:{
+ "Évolution : ne respire toujours pas":DEP_N.concat(CAS1),
+ "Évolution : respire, reste inconscient":DEP_N.concat(noDSA(CAS2)),
+ "Évolution : se réveille et respire":DEP_N.concat(noDSA(CAS3))}},
+{n:"Arrêt de la RCP",e:"⏹️",nf:1,r:{
+ "Quand peut-on arrêter ?":["Reprise des fonctions vitales","Analyse / choc du DSA","Se faire relayer par un PNC","Se faire relayer par les secours à l'arrivée","Sur ordre d'un médecin PAX + carte pro","Sur ordre du SAMU aéro par radio"]}},
+{n:"Obstruction",e:"🫁",nf:1,r:{
+ "Partielle · corps expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Corps expulsé : ∅"],
+ "Partielle · corps non expulsé":["Le PAX peut parler, tousser, respirer","Pas d'alerte = agir immédiatement !","Faire tousser","O2 4 l/min","Avis médical à l'arrivée","Corps non expulsé : Conscience · Coloration · Pouls radial FRA 1′ · Respi FRA 1′"],
+ "Totale":["Le PAX ne peut pas parler, tousser, respirer","+ mains portées au cou + cyanose","Pas d'alerte = agir immédiatement !","Alterner 1 à 5 claques dorsales et 1 à 5 compressions abdominales","O2 4 l/min","Avis médical à l'arrivée"]}},
+{n:"Crise d'hyperventilation",e:"🌬️",nf:1,r:{
+ "Elle se calme":["Observations : respiration rapide, fourmillements mains, crampes → suspecter une crise d'hyperventilation","Alerter le RDC","Isoler / calmer","Sac Vovo ou masque O2 non branché"],
+ "Elle s'aggrave":["Observations : respiration rapide, fourmillements mains, crampes → suspecter une crise d'hyperventilation","Alerter le RDC","Isoler / calmer","Sac Vovo ou masque O2 non branché","Si aggravation → appel médecin"],
+ "Causes":["Stress","Abus de substances (tabac, café, drogues, alcool)","Asthme"]}},
+{n:"GASPS",e:"💔",nf:1,r:{
+ "Définition":["Mouvements respiratoires pré-mortem","Présents dans 40 % des cas d'arrêts cardio-respiratoires"],
+ "Ils sont…":["Bruyants","Agoniques","Lents","Anarchiques","Inefficaces"]}},
+{n:"Fracture fermée",e:"🦴",nf:1,r:{
+ "Les 6 observations":["Ecchymose","Déformation","Œdème","Douleur exquise à la palpation douce","Impotence fonctionnelle totale","Absence de plaie (= fracture fermée)"]}},
+{n:"Médicaments",e:"💊",nf:1,r:{
+ "Paracétamol 500 mg":["Antalgique / Analgésique","À partir de 8 ans : 2 comprimés ou gélules de 500 mg toutes les 4 à 6 h","Max 3 g / jour","Contre-indication : insuffisance hépatique grave","Précaution : dosage inférieur en sachet possible dans certaines compagnies pour les moins de 8 ans"],
+ "Maalox®":["Anti gastralgique","À partir de 15 ans : 1 à 2 comprimés à croquer ou à sucer après les repas ou crises douloureuses","Max 6 fois / jour","Contre-indication : insuffisance rénale grave","Précaution : risque de diminution de l'absorption des médicaments, à prendre à distance des autres médicaments"],
+ "Imodium®":["Anti diarrhéique","Adulte : 2 gélules en dose d'attaque + 1 gélule à chaque selle anormale, sans dépasser 8 gélules par jour","Enfant de 8 à 15 ans : 1 gélule en dose d'attaque + 1 gélule à chaque selle anormale, max 6 gélules / jour","Conseils : boire de l'eau · éviter les légumes et les laitages · manger plutôt des féculents"],
+ "Nautamine® Mercalm® Nausicalm®":["Antiémétique / antinaupathique","Adultes : 1 à 2 comprimés","6 à 12 ans : ½ à 1 comprimé","2 à 6 ans : ¼ à ½ comprimé (écrasé)","À renouveler si nécessaire toutes les 6 h (max 6 cp / jour)","Précautions : 30 min avant le départ · somnolence pendant environ 3 h"]}}
+];
+/* ---- Cas surprise : une situation, et tout le déroulé à réaliser (gestes + annonces) ---- */
+var EV=(function(){
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function R(n,rb,from,to){var q=null;for(var i=0;i<EQ.length;i++)if(EQ[i].n===n)q=EQ[i];
+ var l=q&&q.r[rb];if(!l)throw new Error("Cas surprise : "+n+" / "+rb+" introuvable");return l.slice(from||0,to===undefined?l.length:to)}
+function sec(t,l){return l.map(function(x){return t+" ▸ "+x})}
+var VOLS=["Paris → Nice","Paris → Marseille","Lyon → Ajaccio","Paris → Toulouse","Nantes → Lisbonne","Paris → Rome","Bordeaux → Madrid"];
+var PHASES=["en croisière","pendant le service","après le service, lumières tamisées","en croisière, 1 h 30 avant l'arrivée"];
+function pax(){return rnd(["Un homme d'environ 55 ans","Une femme d'environ 40 ans","Un homme d'environ 30 ans","Une femme d'environ 65 ans","Un homme d'environ 70 ans"])}
+function intro(){return "Vol "+rnd(VOLS)+", "+rnd(PHASES)+"."}
+var BILAN=function(){return sec("Bilan de conscience",R("Bilan de conscience","Les 3 réponses").concat(R("Bilan de conscience","S'il ne répond pas",0,3)))};
+var LVA=function(rcp){var l=R("LVA et respiration","Libération des voies aériennes");if(!rcp)l=l.filter(function(x){return x.indexOf("(RCP)")<0});else l=l.map(function(x){return x.replace("(RCP) ","")});return sec("Libération des voies aériennes",l)};
+var RESP=function(){return sec("Apprécier la respiration",R("LVA et respiration","Apprécier la respiration (10 s)"))};
+var EXTR=function(){return sec("Extraction de siège",R("Extraction de siège","Préparation").concat(R("Extraction de siège","Méthode « directe »")))};
+
+var CAS=[
+/* 1 — malaise vagal */
+function(){var p=pax();return {nom:"Malaise vagal",page:"p. 40 à 43",lignes:[intro(),p+", assis côté hublot, ne réagit plus quand son voisin lui parle.","Après l'extraction, au sol : il ouvre les yeux, répond et respire. Il se dit fatigué, avec une sensation de malaise."],
+ items:BILAN().concat(EXTR(),sec("Observation n°2",R("Malaise vagal","Observation n°2")),sec("Installation",R("Malaise vagal","Installation")),sec("Questionnement (MATHS)",R("Malaise vagal","Questionnement (MATHS)")),sec("Signes aggravants",R("Malaise vagal","Signes aggravants")),sec("Signes d'AVC",R("Malaise vagal","Signes d'AVC")),sec("Surveillance",R("Malaise vagal","Surveillance")),sec("Appel médecin si",R("Malaise vagal","Appel médecin si")))}},
+/* 2 — inconscient qui respire : PLS */
+function(){var enc=Math.random()<.3;var p=enc?"Une passagère enceinte":pax();return {nom:"PAX inconscient qui respire : PLS"+(enc?" côté gauche":""),page:"p. 40 à 46",lignes:[intro(),p+", assis"+(enc?"e":"")+" côté hublot, ne répond pas, n'exécute aucun ordre.","Au sol, après LVA : la poitrine se soulève, un souffle est perçu."],
+ items:BILAN().concat(EXTR(),["Au sol ▸ Allonger à plat dos et refaire le bilan de conscience : toujours inconscient"],LVA(false),RESP(),["Conclusion ▸ Le PAX respire et est inconscient : PLS"],sec("PLS : préparation",R("PLS adulte","Phase de préparation")),sec("PLS : retournement",R("PLS adulte","Phase de retournement")),sec("PLS : stabilisation",R("PLS adulte","Phase de stabilisation")),enc?["PLS ▸ Femme enceinte : PLS côté gauche"]:[],sec("Surveillance",R("PLS adulte","Surveillance")))}},
+/* 3 — ACR adulte, DSA + BAVU, évolution */
+function(){var choc=Math.random()<.7,ev=rnd([1,2,3]);var EVO={1:"Évolution 1 : inconscient, ne respire pas",2:"Évolution 2 : inconscient, respire",3:"Évolution 3 : conscient, respire"};
+ var txt={1:"Après 2 minutes, le PAX est toujours inconscient et ne respire pas.",2:"Après 2 minutes, le PAX est toujours inconscient mais il respire.",3:"Après 2 minutes, le PAX ouvre les yeux, répond et respire."};
+ var gasp=Math.random()<.5;
+ return {nom:"ACR adulte avec DSA et BAVU · "+EVO[ev],page:"p. 52 à 59",lignes:[intro(),pax()+" s'effondre dans l'allée. Il est allongé sur le dos, inerte.","Vous êtes 2 PNC (PNC 2 = examinateur).",gasp?"Respiration : aucun souffle, seulement quelques mouvements lents et bruyants.":"Respiration : aucun souffle, aucun bruit, le thorax ne se soulève pas.","Le DSA annonce : "+(choc?"« choc recommandé ».":"« choc non recommandé »."),txt[ev]],
+ items:sec("Bilans et alerte",R("RCP adulte avec DSA et BAVU","Bilans et alerte")).concat(sec("Massage cardiaque",R("RCP adulte avec DSA et BAVU","Massage cardiaque",0,15)),sec("Mise en place du DSA",R("RCP adulte avec DSA et BAVU","Mise en place du DSA")),
+  choc?sec("Le choc",R("RCP adulte avec DSA et BAVU","Le choc")):["Pas de choc ▸ Choc non conseillé : demander au PNC 2 un bilan respiratoire"],
+  sec("Insufflations au BAVU",R("RCP adulte avec DSA et BAVU","Insufflations au BAVU")),sec("Après les insufflations",R("RCP adulte avec DSA et BAVU","Après les insufflations",0,6)),sec(EVO[ev],R("RCP adulte avec DSA et BAVU",EVO[ev])))}},
+/* 4 — ACR adulte seul sans matériel */
+function(){return {nom:"ACR adulte, seul et sans matériel",page:"p. 54 à 60",lignes:[intro(),"Vous êtes seul PNC dans la zone, sans DSA à proximité.",pax()+" est allongé au sol, inerte. Aucun souffle, le thorax ne se soulève pas."],
+ items:BILAN().concat(LVA(true),RESP(),["Actions ▸ Faire noter l'heure TU du début de la RCP"],sec("Massage cardiaque",R("RCP adulte avec DSA et BAVU","Massage cardiaque",1,14)),sec("RCP 30/2",R("RCP adulte sans matériel","Principe")),sec("Bouche-à-bouche",R("RCP adulte sans matériel","Bouche-à-bouche")),sec("Si la poitrine ne se soulève pas",R("RCP adulte sans matériel","Si la poitrine ne se soulève pas")))}},
+/* 5 — obstruction partielle */
+function(){return {nom:"Obstruction partielle chez l'adulte",page:"p. 47",lignes:[intro(),pax()+" mange son repas et se met à tousser fort.","Il respire avec difficulté, avec un sifflement, et arrive à dire quelques mots."],
+ items:sec("Ce qu'on ne fait pas",R("Obstruction partielle adulte","Ce qu'on ne fait pas")).concat(sec("Actions",R("Obstruction partielle adulte","Actions")),sec("Surveillance",R("Obstruction partielle adulte","Surveillance")))}},
+/* 6 — obstruction complète adulte */
+function(){var ok=Math.random()<.6;return {nom:"Obstruction complète chez l'adulte"+(ok?"":" puis perte de connaissance"),page:"p. 47-48",lignes:[intro(),pax()+" mange, se lève brusquement, porte les mains à son cou.","Bouche grande ouverte, visage écarlate : il ne peut ni parler, ni respirer, ni tousser.",ok?"Après une série de compressions abdominales, le corps étranger est expulsé.":"Malgré les manœuvres, il perd connaissance."],
+ items:sec("Claques dorsales",R("Obstruction complète adulte","Claques dorsales")).concat(sec("Compressions abdominales",R("Obstruction complète adulte","Compressions abdominales")),sec("Si l'obstruction persiste",R("Obstruction complète adulte","Si l'obstruction persiste")),
+  ok?sec("Après",R("Obstruction complète adulte","Après",0,1)):sec("Il tombe inconscient",R("Obstruction complète adulte","Après",1)).concat(["Il tombe inconscient ▸ Faire alerter le CDB, demander DSA, O2, insufflateur"],sec("Massage cardiaque",R("RCP adulte avec DSA et BAVU","Massage cardiaque",1,14))))}},
+/* 7 — obstruction enfant */
+function(){var age=rnd([2,6]);return {nom:"Obstruction complète chez l'enfant de "+age+" ans",page:"p. 49",lignes:[intro(),"Un enfant de "+age+" ans jouait avec un petit objet dans la bouche.","Il porte les mains à son cou, bouche grande ouverte : il ne peut ni parler, ni respirer, ni tousser."],
+ items:(age===6?sec("Enfant de 6 ans",R("Obstruction enfant","Enfant de 6 ans")).concat(sec("Claques dorsales",R("Obstruction complète adulte","Claques dorsales")),sec("Compressions abdominales",R("Obstruction complète adulte","Compressions abdominales",1))):sec("Enfant de 2 ans",R("Obstruction enfant","Enfant de 2 ans"))).concat(sec("Ensuite",R("Obstruction enfant","Ensuite")))}},
+/* 8 — obstruction nourrisson */
+function(){var ok=Math.random()<.6;return {nom:"Obstruction chez le nourrisson"+(ok?"":" puis perte de connaissance"),page:"p. 50-51",lignes:[intro(),"Une maman vous amène son bébé de 8 mois.","Il est agité, bouche grande ouverte, visage écarlate : il ne peut ni crier, ni respirer, ni tousser.",ok?"Après la 2ᵉ série, le corps étranger est rejeté et le bébé pleure.":"Malgré les manœuvres, le bébé perd connaissance."],
+ items:sec("Claques dorsales",R("Obstruction nourrisson","Claques dorsales")).concat(sec("Retournement",R("Obstruction nourrisson","Retournement")),sec("Compressions thoraciques",R("Obstruction nourrisson","Compressions thoraciques")),
+  ok?sec("Si l'obstruction persiste",R("Obstruction nourrisson","Si l'obstruction persiste")):sec("Si l'obstruction persiste",R("Obstruction nourrisson","Si l'obstruction persiste",0,3)).concat(sec("Nourrisson inconscient",R("Obstruction nourrisson","Nourrisson inconscient"))))}},
+/* 9 — ACR enfant */
+function(){var age=rnd([2,3,4,5,6,7]);return {nom:"ACR chez l'enfant de "+age+" ans",page:"p. 61-62",lignes:[intro(),"Un enfant de "+age+" ans est allongé dans l'allée, inerte.","Il ne répond pas. Aucun souffle, le thorax ne se soulève pas.","Un DSA est disponible."],
+ items:sec("Bilans",R("RCP enfant (1 à 8 ans)","Bilans",1)).concat(sec("Actions",R("RCP enfant (1 à 8 ans)","Actions")),sec("DSA chez l'enfant",R("RCP enfant (1 à 8 ans)","DSA chez l'enfant")))}},
+/* 10 — ACR nourrisson */
+function(){var resp=Math.random()<.5;return {nom:"ACR chez le nourrisson · "+(resp?"il se remet à respirer":"il ne respire toujours pas"),page:"p. 63-64",lignes:[intro(),"Une maman vous appelle : son bébé de 6 mois ne bouge plus.","Il ne réagit à aucune stimulation et ne respire pas.",resp?"Après plusieurs séries, le bébé se remet à respirer.":"Après plusieurs séries, le bébé est toujours inconscient et ne respire pas."],
+ items:sec("Bilans",R("RCP nourrisson (0 à 1 an)","Bilans")).concat(sec("LVA et respiration",R("RCP nourrisson (0 à 1 an)","LVA et respiration")),sec("5 insufflations starters",R("RCP nourrisson (0 à 1 an)","5 insufflations starters")),sec("Massage cardiaque",R("RCP nourrisson (0 à 1 an)","Massage cardiaque")),
+  resp?sec("Il respire (PLS nourrisson)",R("RCP nourrisson (0 à 1 an)","Évolutions 2 et 3 : il respire (PLS nourrisson)")):sec("Toujours en ACR",R("RCP nourrisson (0 à 1 an)","Évolution 1 : inconscient, ne respire pas")))}},
+/* 11 — hyperventilation */
+function(){return {nom:"Hyperventilation, tétanie, spasmophilie",page:"p. 39",lignes:[intro(),rnd(["Une passagère d'environ 25 ans","Un passager d'environ 30 ans"])+", très stressé par le vol, respire vite et superficiellement.","Il se plaint de fourmillements dans les mains et de crampes."],
+ items:sec("Alerte et matériel",R("Hyperventilation","Alerte et matériel")).concat(sec("Actions",R("Hyperventilation","Actions")))}},
+/* 12 — pouls + tension */
+function(){return {nom:"Prise de pouls radial et de tension",page:"p. 37-38",lignes:[intro(),"Un médecin PAX vous demande le pouls et la tension d'un passager conscient, assis, au repos.","Vous avez une montre avec trotteuse et le tensiomètre manuel."],
+ items:sec("Pouls radial",R("Prise de pouls","Pouls radial",1)).concat(sec("Tension artérielle",R("Prise de tension","Technique")))}}
+];
+var last=[];
+function gen(){var i,t=0;do{i=Math.floor(Math.random()*CAS.length);t++}while(last.indexOf(i)>=0&&t<20);last.push(i);last=last.slice(-4);
+ var c=CAS[i]();return {lignes:c.lignes,nom:c.nom+" ("+c.page+")",items:c.items}}
+return {gen:gen,all:function(){return CAS.map(function(f){var c=f();return {nom:c.nom,n:c.items.length}})}};
+})();
+(function(){
+/* ---- « Toute la fiche » : toutes les rubriques d'un matériel, dans l'ordre ---- */
+var FULLR="Toute la fiche",SEP=" ▸ ";
+EQ.forEach(function(q){if(q.ev||q.nf)return;var ks=Object.keys(q.r).filter(function(k){return k!==FULLR});if(ks.length<2)return;
+ ks=ks.filter(function(k){return !/^Pourquoi/.test(k)}).concat(ks.filter(function(k){return /^Pourquoi/.test(k)}));
+ var all=[];ks.forEach(function(k){q.r[k].forEach(function(t){all.push(k+SEP+t)})});q.r[FULLR]=all});
+function splitT(t){var j=t.indexOf(SEP);return j>0?[t.slice(0,j),t.slice(j+SEP.length)]:[null,t]}
+/* rend une liste en gardant les titres de rubrique pour « Toute la fiche » */
+function listHTML(items,one){var prev=null,n=0;return items.map(function(t,i){var p=splitT(t),h="";
+ if(p[0]&&p[0]!==prev){prev=p[0];n=0;h='<div class="sec">'+rubIc(p[0])+' '+esc(p[0])+'</div>'}n++;return h+one(p[1],i,n)}).join("")}
+var DEFIS=[{l:"Classique",e:"🎯",m:1,w:34},{l:"Dans l'ordre",e:"🔢",m:2,w:24,ord:1},{l:"Chrono 30 s",e:"⏱️",m:2,w:22,t:30},{l:"Chrono 15 s",e:"⚡",m:3,w:12,t:15},{l:"JACKPOT",e:"💰",m:5,w:8,jack:1},{l:"Rattrapage",e:"🔁",m:2,w:0}];
+var DRAW=DEFIS.filter(function(d){return d.w>0});
+var $=function(i){return document.getElementById(i)};
+var S={pts:0,combo:0,best:0,n:0,snd:true};
+try{var sv=JSON.parse(localStorage.getItem("ccaProc")||"{}");S.best=sv.best||0;S.n=sv.n||0;if(sv.snd===false)S.snd=false}catch(e){}
+function save(){try{localStorage.setItem("ccaProc",JSON.stringify({best:S.best,n:S.n,snd:S.snd}))}catch(e){}}
+function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function wpick(a){var t=0,i;for(i=0;i<a.length;i++)t+=a[i].w;var r=Math.random()*t;for(i=0;i<a.length;i++){r-=a[i].w;if(r<=0)return a[i]}return a[0]}
+
+/* ---- Son ---- */
+var AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function beep(f,d,type,vol,when){if(!S.snd)return;var c=ac();if(!c)return;var t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();o.type=type||"square";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function sTick(){beep(900+Math.random()*500,.03,"square",.035)}
+function sStop(){beep(160,.12,"triangle",.14);beep(90,.16,"sine",.12)}
+function sLever(){beep(220,.08,"sawtooth",.06);beep(140,.15,"sawtooth",.05,.06)}
+function sWin(){[523,659,784,1047].forEach(function(f,i){beep(f,.16,"square",.06,i*.09)})}
+function sJack(){for(var i=0;i<14;i++)beep(600+((i*137)%700),.12,"square",.05,i*.07);[523,659,784,1047,1319].forEach(function(f,i){beep(f,.3,"triangle",.08,1+i*.12)})}
+function sCoin(){beep(1568,.06,"square",.04);beep(2093,.08,"square",.035,.05)}
+function sTickTimer(hot){beep(hot?1200:700,.04,"square",.03)}
+function sFail(){beep(300,.2,"sawtooth",.06);beep(200,.3,"sawtooth",.06,.18)}
+
+/* ---- Ampoules ---- */
+var bulbs=[],bt=0,bmode=0;
+function makeBulbs(){var b=$("bulbs");b.innerHTML="";bulbs=[];var w=b.clientWidth,h=b.clientHeight,step=24,pts=[];
+ for(var x=14;x<w-10;x+=step)pts.push([x,0]);for(var y=14;y<h-10;y+=step)pts.push([w-8,y]);for(x=w-14;x>10;x-=step)pts.push([x,h-8]);for(y=h-14;y>10;y-=step)pts.push([0,y]);
+ pts.forEach(function(p){var i=document.createElement("i");i.style.left=p[0]+"px";i.style.top=p[1]+"px";b.appendChild(i);bulbs.push(i)})}
+setInterval(function(){bt++;bulbs.forEach(function(b,i){var on=bmode===1?((i+bt)%3===0):bmode===2?(bt%2===0):((i+Math.floor(bt/2))%6<2);b.classList.toggle("on",on)})},bmode?70:110);
+var bspeed=null;function setBulbs(m){bmode=m}
+
+/* ---- Rouleaux ---- */
+var CH=150;
+function cellEq(q){var im=IMG[q.n];return '<div class="cell"><div class="ic">'+(im?'<img class="pic" alt="" src="'+im+'">':q.e)+'</div><div class="lb">'+esc(q.n)+'</div></div>'}
+function cellRub(r,q){return '<div class="cell"><div class="ic">'+rubIc(r)+'</div><div class="lb">'+esc(r)+'</div></div>'}
+function cellDef(d){return '<div class="cell"><div class="ic">'+d.e+'</div><div class="mx">×'+d.m+'</div><div class="lb">'+esc(d.l)+'</div></div>'}
+function rubIc(r){return r===FULLR?"📖":/Énoncé/.test(r)?"🎲":/^Évolution/.test(r)?"🔀":/[Bb]ilan|Observ|Signes|3 réponses|ne répond/.test(r)?"🔎":/Surveill/.test(r)?"👀":/Alert|Appel/.test(r)?"📞":/LVA|voies|respiration/.test(r)?"🌬️":/Massage|Compressions|RCP|insufflation|Insufflation|Bouche/.test(r)?"🫀":/DSA|choc|Analyse/.test(r)?"⚡":/Claques|Retournement|Phase|Méthode|Technique|Pouls|Installation/.test(r)?"🤲":/Questionnement/.test(r)?"❓":/Normes|Définition|Matériel|Principe|Causes/.test(r)?"📋":/retenir|Remarques|ne fait pas|Ce qu/.test(r)?"⚠️":/^Pourquoi/.test(r)?"❓":/^Lot,/.test(r)?"🎒":/^Où/.test(r)?"📍":/^À quoi/.test(r)?"🎯":/Mode d/.test(r)?"🛠️":/Actions/.test(r)?"🏃":/envers/.test(r)?"🔄":/convertible/.test(r)?"🛝":/maritime/.test(r)?"🌊":/apparaux/.test(r)?"🧰":/Prévol/.test(r)?"✅":/Précaution/.test(r)?"⚠️":/Généralités/.test(r)?"📋":/Physique/.test(r)?"🔩":/Alarmes/.test(r)?"🔔":/boutons/.test(r)?"🎛️":/Composition/.test(r)?"🧩":"▶️"}
+function allRub(){var a=[];EQ.forEach(function(q){Object.keys(q.r).forEach(function(r){a.push(r)})});return a}
+function setReel(i,html){var s=$("r"+i).querySelector(".strip");s.style.transition="none";s.style.transform="translateY(0)";s.innerHTML=html}
+setReel(0,cellEq(EQ[0]));setReel(1,cellRub("Les 4 étapes"));setReel(2,cellDef(DEFIS[0]));
+
+function spinReel(i,cells,dur,done){
+ var r=$("r"+i),s=r.querySelector(".strip");s.style.transition="none";s.style.transform="translateY(0)";s.innerHTML=cells.join("");
+ r.classList.add("spin");r.classList.remove("land");void s.offsetHeight;
+ var dist=(cells.length-1)*CH;s.style.transition="transform "+dur+"ms cubic-bezier(.12,.6,.2,1)";s.style.transform="translateY(-"+dist+"px)";
+ var t0=performance.now(),last=0;
+ (function tk(now){var p=(now-t0)/dur;if(p<1){var k=Math.floor(Math.pow(p,.45)*cells.length);if(k!==last){last=k;if(p<.9)sTick()}if(p>.7)r.classList.remove("spin");requestAnimationFrame(tk)}})(t0);
+ setTimeout(function(){r.classList.remove("spin");s.style.transition="none";s.innerHTML=cells[cells.length-1];s.style.transform="translateY(0)";r.classList.add("land");sStop();shake($("cab"));done&&done()},dur+20);
+}
+function shake(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+
+
+/* ---- Anti-répétition : on tire en priorité ce qui est sorti le moins souvent, jamais le même matériel que les 4 derniers ---- */
+var HIST={c:{},last:[]};try{var hh=JSON.parse(localStorage.getItem("ccaProcHist")||"null");if(hh&&hh.c)HIST=hh}catch(e){}
+function saveHist(){try{localStorage.setItem("ccaProcHist",JSON.stringify(HIST))}catch(e){}}
+/* Familles : les apparaux comptent pour UNE seule case, pour que le tirage reste équitable */
+var APP=["Apparaux","Tranchet","Haussière avec anneau","Ancre flottante","Écope","Éponge","Sac récupérateur d'eau de pluie","Pompe à main","Kit de réparation","Coupelles d'obturation"];
+function fam(n){return APP.indexOf(n)>=0?"Apparaux":n}
+function pickCombo(){
+  var all=[];EQ.forEach(function(q){Object.keys(q.r).forEach(function(r){if(isOn(q.n,r))all.push([q,r,q.n+"|"+r])})});
+  var fams={};all.forEach(function(x){(fams[fam(x[0].n)]=fams[fam(x[0].n)]||[]).push(x)});
+  var fl=Object.keys(fams),recent=HIST.last.slice(-Math.min(4,fl.length-1)).map(fam);
+  var ok=fl.filter(function(f){return recent.indexOf(f)<0});if(!ok.length)ok=fl;
+  /* poids : les apparaux sortent un peu plus souvent (×1,8) que les autres familles */
+  var FW={"Cas surprise":2.5},tw=0;ok.forEach(function(f){tw+=FW[f]||1});var rr=Math.random()*tw,pf=ok[0];
+  for(var fi=0;fi<ok.length;fi++){rr-=FW[ok[fi]]||1;if(rr<=0){pf=ok[fi];break}}
+  var pool=fams[pf];
+  /* dans la famille : la combinaison sortie le moins souvent */
+  var min=Infinity;pool.forEach(function(x){var c=HIST.c[x[2]]||0;if(c<min)min=c});
+  /* « Toute la fiche » sort un peu plus souvent que les autres rubriques (environ 1 fois sur 3 pour un matériel) */
+  var full=pool.filter(function(x){return x[1]===FULLR});
+  var ch=(full.length&&Math.random()<.3)?rnd(full):rnd(pool.filter(function(x){return (HIST.c[x[2]]||0)<=min}));
+  HIST.c[ch[2]]=(HIST.c[ch[2]]||0)+1;HIST.last.push(ch[0].n);HIST.last=HIST.last.slice(-8);saveHist();
+  return ch;
+}
+
+/* ---- Réglages : choisir ce qui peut tomber ---- */
+var CFG={off:{}};try{var cf=JSON.parse(localStorage.getItem("ccaProcCfg")||"null");if(cf&&cf.off)CFG=cf}catch(e){}
+function saveCfg(){try{localStorage.setItem("ccaProcCfg",JSON.stringify(CFG))}catch(e){}}
+/* plein écran : le navigateur l'exige après un toucher, donc on le lance au premier toucher */
+function goFS(){var d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement)return;
+ var f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){var r=f.call(d,{navigationUI:"hide"});if(r&&r.catch)r.catch(function(){})}
+ if(screen.orientation&&screen.orientation.lock&&Math.min(screen.width,screen.height)<600)screen.orientation.lock("portrait").catch(function(){})}catch(e){}}
+document.addEventListener("pointerup",function(){if(CFG.fs!==false)goFS()},true);
+function isOn(n,r){return !CFG.off[n+"|"+r]}
+function activeCount(){var n=0;EQ.forEach(function(q){Object.keys(q.r).forEach(function(r){if(isOn(q.n,r))n++})});return n}
+function showCfg(){
+ var groups=[],seen={};EQ.forEach(function(q){var f=fam(q.n);if(!seen[f]){seen[f]=[];groups.push([f,seen[f]])}seen[f].push(q)});
+ var tot=0;EQ.forEach(function(q){tot+=Object.keys(q.r).length});
+ var x='<div class="shd"><h2>⚙️ Réglages</h2><button class="btn alt" id="shClose" aria-label="Fermer">✕</button></div>'+
+  '<p class="hint" style="text-align:left">Choisis ce qui peut tomber sur la machine. Touche une fiche pour tout activer ou tout couper, ou touche une rubrique pour la choisir seule.</p>'+
+  '<div class="ecard cfgtop"><b id="cfgN">'+activeCount()+'</b> / '+tot+' rubriques actives<div class="row"><button class="btn alt" id="cfgAll">Tout cocher</button><button class="btn alt" id="cfgNone">Tout décocher</button></div></div>';
+ groups.forEach(function(g){
+  if(g[1].length>1)x+='<div class="cfgfam">'+(g[0]==="Apparaux"?"🧰 Les apparaux (p. 21)":esc(g[0]))+'</div>';
+  g[1].forEach(function(q){var rs=Object.keys(q.r),on=rs.filter(function(r){return isOn(q.n,r)}).length;
+   x+='<div class="ecard cfgq'+(on?'':' dim')+'" data-q="'+esc(q.n)+'"><button class="cfgm" data-m="'+esc(q.n)+'">'+errIcon(q)+'<span class="t">'+esc(q.n)+'<small>'+on+' / '+rs.length+' rubrique'+(rs.length>1?'s':'')+'</small></span><span class="sw'+(on?' on':'')+'"><i></i></span></button>'+
+    (rs.length>1?'<div class="chips">'+rs.map(function(r){return '<button class="chip2'+(isOn(q.n,r)?' on':'')+'" data-n="'+esc(q.n)+'" data-r="'+esc(r)+'">'+rubIc(r)+' '+esc(r)+'</button>'}).join("")+'</div>':'')+'</div>'})});
+ x+='<div class="ecard" style="margin-top:18px"><button class="cfgm" id="fsTog"><div class="im">⛶</div><span class="t">Plein écran automatique<small>Le jeu passe en plein écran dès que tu touches l\'écran</small></span><span class="sw'+(CFG.fs!==false?' on':'')+'"><i></i></span></button><div class="row"><button class="btn alt" id="fsNow">⛶ Plein écran maintenant</button></div></div>';
+ x+='<div class="ecard" style="margin-top:18px"><b>Remettre à zéro</b><p class="hint" style="text-align:left;margin-top:4px">Efface les points, la série, le record, le nombre de tirages et le carnet d\'erreurs. Tes réglages sont gardés.</p><div class="row"><button class="btn" id="cfgRst" style="background:linear-gradient(180deg,#ff6b6b,#d63a3a);box-shadow:0 4px 0 #8a1a1a">↺ Tout remettre à zéro</button></div></div>';
+ var y=$("sheet").hidden?0:$("sheet").scrollTop;
+ $("sheetIn").innerHTML=x;$("sheet").hidden=false;$("sheet").scrollTop=y;
+ $("shClose").onclick=function(){$("sheet").hidden=true};
+ $("cfgRst").onclick=function(){$("rmodal").hidden=false};
+ $("fsTog").onclick=function(){CFG.fs=CFG.fs===false?true:false;saveCfg();if(CFG.fs)goFS();showCfg()};
+ $("fsNow").onclick=goFS;
+ $("cfgAll").onclick=function(){CFG.off={};saveCfg();showCfg()};
+ $("cfgNone").onclick=function(){EQ.forEach(function(q){Object.keys(q.r).forEach(function(r){CFG.off[q.n+"|"+r]=1})});saveCfg();showCfg()};
+ $("sheetIn").querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){var q=eqByName(b.getAttribute("data-m")),rs=Object.keys(q.r),any=rs.some(function(r){return isOn(q.n,r)});
+  rs.forEach(function(r){if(any)CFG.off[q.n+"|"+r]=1;else delete CFG.off[q.n+"|"+r]});saveCfg();showCfg()}});
+ $("sheetIn").querySelectorAll("[data-r]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-n")+"|"+b.getAttribute("data-r");if(CFG.off[k])delete CFG.off[k];else CFG.off[k]=1;saveCfg();showCfg()}});
+}
+
+/* ---- Carnet d'erreurs : ce qui a été raté reste noté jusqu'à ce qu'il soit cité correctement ---- */
+var ERR={};try{ERR=JSON.parse(localStorage.getItem("ccaProcErr")||"{}")||{}}catch(e){ERR={}}
+function saveErr(){try{localStorage.setItem("ccaProcErr",JSON.stringify(ERR))}catch(e){};errBadge()}
+function eqByName(n){for(var i=0;i<EQ.length;i++)if(EQ[i].n===n)return EQ[i];return null}
+function errItems(e){var q=eqByName(e.n);return e.ev?e.ev.items:(q&&q.r[e.rb])||[]}
+function errMissList(e){return errItems(e).filter(function(t){return e.miss[t]})}
+function errKeys(){return Object.keys(ERR).filter(function(k){var e=ERR[k];if(!e||!eqByName(e.n)||!errMissList(e).length){delete ERR[k];return false}return true})}
+function errBadge(){var n=0;errKeys().forEach(function(k){n+=errMissList(ERR[k]).length});var b=$("errN");if(b){b.hidden=!n;b.textContent=n}}
+function errForce(k){var e=ERR[k],q=e&&eqByName(e.n);if(!q)return null;return {q:q,rb:e.rb,k:k,ev:e.ev||null}}
+function errPick(excl){var ks=errKeys().filter(function(k){return k!==excl});if(!ks.length)ks=errKeys();if(!ks.length)return null;
+ var t=0,w=ks.map(function(k){var v=1+(ERR[k].fails||1);t+=v;return v}),r=Math.random()*t;
+ for(var i=0;i<ks.length;i++){r-=w[i];if(r<=0)return ks[i]}return ks[0]}
+/* environ 1 tirage sur 4 ressort une ancienne erreur, pour qu'on s'en souvienne */
+function autoErr(){var ks=errKeys().filter(function(k){return isOn(ERR[k].n,ERR[k].rb)});if(!ks.length||Math.random()>.25)return null;
+ var recent=HIST.last.slice(-3).map(fam);ks=ks.filter(function(k){return recent.indexOf(fam(ERR[k].n))<0});if(!ks.length)return null;
+ var k=rnd(ks);HIST.last.push(ERR[k].n);HIST.last=HIST.last.slice(-8);saveHist();return errForce(k)}
+function errRecord(c){
+ var miss=c.items.filter(function(t,i){return !c.on[i]}),got=c.items.filter(function(t,i){return c.on[i]}),now=Date.now(),e;
+ if(c.ev){
+  if(c.errK&&ERR[c.errK]){e=ERR[c.errK];var before=errMissList(e).length,nm={};miss.forEach(function(t){nm[t]=(e.miss[t]||0)+1});e.miss=nm;
+   if(!miss.length){delete ERR[c.errK];saveErr();return {ok:before}}
+   e.fails=(e.fails||1)+1;e.ts=now;saveErr();return {add:miss.length,fixed:Math.max(0,before-miss.length)}}
+  if(!miss.length)return null;
+  var m={};miss.forEach(function(t){m[t]=1});ERR["EV|"+now]={n:c.q.n,rb:c.rb,ev:c.ev,miss:m,fails:1,ts:now};
+  var evk=Object.keys(ERR).filter(function(k){return ERR[k].ev}).sort(function(a,b){return ERR[a].ts-ERR[b].ts});
+  while(evk.length>10)delete ERR[evk.shift()];
+  saveErr();return {add:miss.length}}
+ var key=c.q.n+"|"+c.rb,fixed=0;e=ERR[key];
+ if(e)got.forEach(function(t){if(e.miss[t]){delete e.miss[t];fixed++}});
+ if(!miss.length){if(e){delete ERR[key];saveErr()}return fixed?{ok:fixed}:null}
+ e=e||{n:c.q.n,rb:c.rb,miss:{},fails:0};miss.forEach(function(t){e.miss[t]=(e.miss[t]||0)+1});e.fails++;e.ts=now;ERR[key]=e;saveErr();
+ return {add:miss.length,fixed:fixed}}
+function errIcon(q){var im=IMG[q.n];return '<div class="im">'+(im?'<img alt="" src="'+im+'">':q.e)+'</div>'}
+function showErrors(){var ks=errKeys().sort(function(a,b){return (ERR[b].fails||0)-(ERR[a].fails||0)||ERR[b].ts-ERR[a].ts});saveErr();
+ var tot=0;ks.forEach(function(k){tot+=errMissList(ERR[k]).length});
+ var x='<div class="shd"><h2>📕 Mes erreurs</h2><button class="btn alt" id="shClose" aria-label="Fermer">✕</button></div>';
+ if(!ks.length)x+='<div class="ecard" style="text-align:center"><p style="font-size:30px;margin:4px">✨</p><p><b>Aucune erreur à revoir.</b></p><p class="hint">Chaque élément que tu ne coches pas est noté ici. Il disparaît quand tu le cites correctement à un tirage suivant.</p></div>';
+ else{x+='<p class="hint" style="text-align:left">'+tot+' élément'+(tot>1?'s':'')+' à revoir. En rouge, ce que tu as raté (×2 = raté 2 fois). Un élément disparaît dès que tu le cites correctement.</p>'+
+  '<div class="row"><button class="btn go" id="shPlay">🔁 Rejouer mes erreurs</button></div>';
+  ks.forEach(function(k){var e=ERR[k],q=eqByName(e.n),it=errItems(e),nm=errMissList(e).length;
+   var li=function(t,i){var m=e.miss[t];return '<div class="eli'+(m?' ko':'')+'"><span class="n">'+(i+1)+'</span><span>'+esc(t)+'</span>'+(m?'<span class="x">✗'+(m>1?' ×'+m:'')+'</span>':'')+'</div>'};
+   x+='<div class="ecard"><div class="ehead">'+errIcon(q)+'<div class="t">'+esc(e.ev?e.ev.nom:e.n)+'<small>'+(e.ev?'Énoncé du '+new Date(e.ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):rubIc(e.rb)+' '+esc(e.rb))+'</small></div><span class="fails">'+nm+' à revoir</span></div>';
+   if(!e.ev){x+=listHTML(it,function(t,i,n){var m=e.miss[it[i]];return '<div class="eli'+(m?' ko':'')+'"><span class="n">'+n+'</span><span>'+esc(t)+'</span>'+(m?'<span class="x">✗'+(m>1?' ×'+m:'')+'</span>':'')+'</div>'})}
+   if(e.ev){x+='<details><summary>Revoir l\'énoncé</summary><div class="scen">'+e.ev.lignes.map(function(l){return '<p>'+l+'</p>'}).join("")+'</div></details>'+
+     it.map(function(t,i){return e.miss[t]?li(t,i):''}).join("")+'<details><summary>Voir tout le déroulé dans l\'ordre</summary>'+it.map(li).join("")+'</details>'}
+
+   x+='<div class="row"><button class="btn" data-play="'+esc(k)+'">S\'entraîner dessus</button><button class="btn alt" data-del="'+esc(k)+'">Retirer</button></div></div>'});
+ }
+ $("sheetIn").innerHTML=x;$("sheet").hidden=false;$("sheet").scrollTop=0;
+ $("shClose").onclick=function(){$("sheet").hidden=true};
+ var pl=function(k){if(busy){alertBusy();return}$("sheet").hidden=true;window.scrollTo({top:0,behavior:"smooth"});var f=errForce(k);if(f)setTimeout(function(){pull(f)},250)};
+ if($("shPlay"))$("shPlay").onclick=function(){pl(errPick(null))};
+ $("sheetIn").querySelectorAll("[data-play]").forEach(function(b){b.onclick=function(){pl(b.getAttribute("data-play"))}});
+ $("sheetIn").querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){if(b.dataset.sure){delete ERR[b.getAttribute("data-del")];saveErr();showErrors()}else{b.dataset.sure=1;b.textContent="Sûr ? Retirer"}}});
+}
+function alertBusy(){$("sheetIn").querySelectorAll("[data-play],#shPlay").forEach(function(b){b.textContent="Termine d'abord le tirage en cours";b.disabled=true})}
+
+/* ---- Jeu ---- */
+var cur=null,busy=false,timer=null;
+function updHud(){$("pts").textContent=S.pts;$("combo").textContent="×"+S.combo;$("best").textContent=S.best;var st=$("stats");if(st)st.textContent=S.n+" tirage"+(S.n>1?"s":"")+" au total";var sb=$("snd");if(sb)sb.textContent=S.snd?"🔊 Son activé":"🔇 Son coupé"}
+function animPts(from,to){var t0=performance.now(),d=Math.min(1400,300+(to-from)*8);(function f(n){var p=Math.min(1,(n-t0)/d),v=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));$("pts").textContent=v;if(Math.random()<.35&&p<1)sCoin();if(p<1)requestAnimationFrame(f)})(t0)}
+
+function pull(force){
+ if(force&&force.type)force=null;
+ if(busy)return;
+ if(!force&&!activeCount()){$("panel").innerHTML='<div class="mission"><div class="k">Rien à tirer</div><h2>Tout est décoché</h2><p>Ouvre ⚙️ Réglages et coche au moins une rubrique.</p><div class="row"><button class="btn" id="goCfg">⚙️ Ouvrir les réglages</button></div></div>';$("goCfg").onclick=showCfg;shake($("cab"));return}busy=true;ac();clearInterval(timer);awake(true);
+ var lv=$("lever");lv.classList.add("pulled");sLever();setTimeout(function(){lv.classList.remove("pulled")},420);
+ $("spin").disabled=true;$("spin").classList.remove("pulse");setBulbs(1);
+ var f=force||autoErr(),pk=f?[f.q,f.rb]:pickCombo(),q=pk[0],rb=pk[1],d=force?DEFIS[5]:wpick(DRAW);
+ cur={q:q,rb:rb,d:d,items:q.r[rb],errK:f?f.k:null};
+ if(f&&f.ev){cur.ev=JSON.parse(JSON.stringify(f.ev));cur.items=cur.ev.items}
+ var c0=[],c1=[],c2=[],ar=allRub(),i;
+ for(i=0;i<26;i++)c0.push(cellEq(rnd(EQ)));c0.push(cellEq(q));
+ for(i=0;i<34;i++)c1.push(cellRub(rnd(ar)));c1.push(cellRub(rb));
+ for(i=0;i<42;i++)c2.push(cellDef(rnd(DRAW)));c2.push(cellDef(d));
+ $("panel").innerHTML='<div class="mission"><div class="k">Tirage en cours…</div><h2 style="opacity:.5">🎰 🎰 🎰</h2></div>';
+ spinReel(0,c0,1300);spinReel(1,c1,1900);
+ spinReel(2,c2,2600,function(){
+  setBulbs(d.jack?2:0);
+  if(d.jack){sJack();flash();burst(220);jackText("JACKPOT ×5")}else{sWin();flash()}
+  setTimeout(mission,d.jack?900:350);
+ });
+}
+function mission(rs){
+ var c=cur,d=c.d;
+ if(!rs){if(c.q.ev&&!c.ev){var g=EV.gen();c.ev=g;c.items=g.items;}
+  c.T=d.t?d.t*Math.max(1,Math.ceil(c.items.length/6)):0;/* chrono adapté à la longueur du déroulé */c.t0=Date.now();S.n++;save();updHud();}
+ c.ph="m";persistRun();awake(true);
+ var T=c.T;
+ var x='<div class="mission"><div class="k">Annonce le déroulé, étape par étape</div><h2>'+c.q.e+' '+esc(c.q.n)+'</h2><div style="font-weight:800;font-size:17px;color:var(--gold)">'+rubIc(c.rb)+' '+esc(c.rb)+'</div>'+
+  '<div class="def">'+d.e+' '+esc(d.l)+' · ×'+d.m+'</div>'+(c.errK&&ERR[c.errK]?'<div><span class="rtag">📕 Rattrapage : tu avais raté '+errMissList(ERR[c.errK]).length+' élément'+(errMissList(ERR[c.errK]).length>1?'s':'')+(c.ev?' sur cet énoncé':'')+'</span></div>':'')+(c.ev?'<div class="scen">'+c.ev.lignes.map(function(l){return '<p>'+l+'</p>'}).join("")+'</div><p>Prends en charge la victime : fais chaque geste en l\'annonçant à voix haute, dans l\'ordre'+(T?', en <b>'+T+' secondes</b>':'')+'.</p>':'<p>'+c.items.length+' étape'+(c.items.length>1?'s':'')+' à annoncer'+(d.ord?', <b>dans l\'ordre exact</b>':'')+(T?', en <b>'+T+' secondes</b>':'')+(d.jack?'. Points ×5 !':'.')+'</p>')+'</div>';
+ if(T)x+='<div class="timer"><i id="tb"></i></div><div class="tnum" id="tn">'+T+'</div>';
+ x+='<div class="row"><button class="btn go" id="rev">'+(T?'Stop, j\'ai fini':'J\'ai récité, voir la réponse')+'</button><button class="btn alt" id="quit">Quitter</button></div>';
+ $("panel").innerHTML=x;
+ $("rev").onclick=reveal;$("quit").onclick=function(){$("modal").hidden=false};
+ if(T){var t0=c.t0,TT=T*1000,lastS=Math.ceil(Math.max(0,TT-(Date.now()-t0))/1000);$("tn").textContent=lastS;
+  timer=setInterval(function(){var left=Math.max(0,TT-(Date.now()-t0)),s=Math.ceil(left/1000);var tb=$("tb"),tn=$("tn");if(!tb){clearInterval(timer);return}
+   tb.style.transform="scaleX("+(left/TT)+")";if(s!==lastS){lastS=s;tn.textContent=s;sTickTimer(s<=5);tn.classList.toggle("hot",s<=5)}
+   if(left<=0){clearInterval(timer);sFail();tn.textContent="TEMPS !";shake($("panel"));setTimeout(reveal,700)}},100)}
+}
+function reveal(rs){
+ clearInterval(timer);var c=cur;if(!(rs===true&&c.on&&c.on.length===c.items.length))c.on=c.items.map(function(){return false});
+ c.ph="r";persistRun();
+ var x='<div class="mission"><div class="k">Réponse · coche les étapes annoncées'+(c.d.ord?' au bon rang':'')+'</div><h2 style="font-size:18px">'+c.q.e+' '+esc(c.ev?c.ev.nom:c.q.n+' · '+c.rb)+'</h2>'+(c.ev?'<div class="scen">'+c.ev.lignes.map(function(l){return '<p>'+l+'</p>'}).join("")+'</div>':'')+'</div><div class="ans">'+
+  listHTML(c.items,function(t,i,n){return '<button class="a" data-i="'+i+'"><span class="n">'+n+'</span><span>'+esc(t)+'</span></button>'})+
+  '</div><p class="hint">Touche chaque étape annoncée correctement.</p><div class="row"><button class="btn alt" id="all">Tout coché</button><button class="btn go" id="val">Encaisser</button></div>';
+ $("panel").innerHTML=x;
+ $("panel").querySelectorAll(".a").forEach(function(b){if(c.on[+b.getAttribute("data-i")])b.classList.add("on");b.onclick=function(){var i=+b.getAttribute("data-i");c.on[i]=!c.on[i];persistRun();b.classList.toggle("on",c.on[i]);beep(c.on[i]?880:440,.05,"square",.04)}});
+ $("all").onclick=function(){c.on=c.items.map(function(){return true});persistRun();$("panel").querySelectorAll(".a").forEach(function(b){b.classList.add("on")});sCoin()};
+ $("val").onclick=cash;$("panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function cash(){
+ var c=cur,ok=c.on.filter(Boolean).length,n=c.items.length,perfect=ok===n,m=c.d.m;
+ var gain=ok*10*m+(perfect?50*m:0);
+ if(perfect)S.combo++;else S.combo=0;
+ var comboBonus=perfect&&S.combo>=2?S.combo*20:0;gain+=comboBonus;
+ var from=S.pts;S.pts+=gain;if(S.pts>S.best){S.best=S.pts}save();
+ $("panel").querySelectorAll(".a").forEach(function(b,i){b.classList.add(c.on[i]?"on":"off");b.onclick=null});
+ var pc=Math.round(ok/n*100),msg=perfect?(S.combo>=3?"SÉRIE DE FEU 🔥":"SANS FAUTE !"):pc>=70?"PRESQUE !":"À REVOIR";
+ var x='<div class="win"><div class="big">+'+gain+'</div><div class="msg" style="color:'+(perfect?'var(--ok)':pc>=70?'var(--gold)':'var(--ko)')+'">'+msg+'</div>'+
+  '<p class="hint">'+ok+' / '+n+' éléments × 10 × '+m+(perfect?' + bonus sans faute '+(50*m):'')+(comboBonus?' + série ×'+S.combo+' : '+comboBonus:'')+'</p></div>';
+ var rec=errRecord(c),note="";
+ if(rec&&rec.add)note='<div class="errnote">📕 '+rec.add+' élément'+(rec.add>1?'s':'')+' noté'+(rec.add>1?'s':'')+' dans tes erreurs'+(rec.fixed?' · ✅ '+rec.fixed+' corrigé'+(rec.fixed>1?'s':''):'')+'</div>';
+ else if(rec&&rec.ok)note='<div class="errnote ok">✅ Erreur corrigée ! '+rec.ok+' élément'+(rec.ok>1?'s':'')+' retiré'+(rec.ok>1?'s':'')+' de tes erreurs.</div>';
+ x+=note;
+ var miss=c.items.filter(function(t,i){return !c.on[i]});
+ if(miss.length)x+='<div class="ans">'+miss.map(function(t){return '<div class="a off" style="cursor:default"><span class="n">✗</span><span>'+esc(t)+'</span></div>'}).join("")+'</div>';
+ x+='<div class="row">'+(errKeys().length?'<button class="btn alt" id="seeErr">📕 Mes erreurs</button>':'')+'<button class="btn go" id="again">Rejouer 🎰</button></div>';
+ var p=$("panel");p.insertAdjacentHTML("afterbegin",x);
+ var old=p.querySelector(".mission");if(old){if(c.ev){var sc=old.querySelector(".scen");p.insertBefore(sc,p.firstChild)}old.remove()}var ans=p.querySelectorAll(".ans");if(ans.length>1)ans[1].remove();p.querySelectorAll(".hint")[1]&&p.querySelectorAll(".hint")[1].remove();var rw=p.querySelectorAll(".row");if(rw.length>1)rw[rw.length-1].remove();
+ $("again").onclick=function(){window.scrollTo({top:0,behavior:"smooth"});setTimeout(pull,250)};if($("seeErr"))$("seeErr").onclick=showErrors;
+ updHud();animPts(from,S.pts);
+ if(perfect){sWin();burst(c.d.m>=3?260:140);flash();if(S.combo>=3)jackText("SÉRIE ×"+S.combo)}else if(pc<50)sFail();
+ busy=false;$("spin").disabled=false;$("spin").classList.add("pulse");setBulbs(0);
+ cur=null;persistRun();awake(false);
+ p.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function quitRound(){clearInterval(timer);cur=null;persistRun();awake(false);busy=false;$("spin").disabled=false;$("spin").classList.add("pulse");setBulbs(0);
+ $("panel").innerHTML='<div class="mission"><div class="k">Prêt ?</div><h2>Tire le manche</h2><p>Une nouvelle mission t\'attend.</p></div><div class="mini"><span id="stats"></span><button id="snd"></button></div>';bindSnd();updHud()}
+
+/* ---- Effets ---- */
+var cv=$("fx"),cx=cv.getContext("2d"),parts=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}rs();addEventListener("resize",function(){rs();makeBulbs()});
+function burst(n){var W=cv.width,H=cv.height,cols=["#ffc83d","#ff3d9a","#3de0ff","#3ddc84","#ffffff","#ff9f1c"];
+ for(var i=0;i<n;i++){var coin=Math.random()<.35;parts.push({x:W/2+(Math.random()-.5)*W*.3,y:H*.38,vx:(Math.random()-.5)*22*devicePixelRatio,vy:(-8-Math.random()*16)*devicePixelRatio,g:.45*devicePixelRatio,r:(coin?7:4+Math.random()*4)*devicePixelRatio,c:coin?"#ffc83d":rnd(cols),rot:Math.random()*6,vr:(Math.random()-.5)*.4,coin:coin,life:0})}
+ if(!anim)loop()}
+var anim=false;
+function loop(){anim=true;cx.clearRect(0,0,cv.width,cv.height);
+ parts=parts.filter(function(p){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.rot+=p.vr;p.life++;return p.y<cv.height+40&&p.life<260});
+ parts.forEach(function(p){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
+  if(p.coin){cx.scale(Math.abs(Math.cos(p.life*.15))+.15,1);cx.beginPath();cx.arc(0,0,p.r,0,7);cx.fill();cx.strokeStyle="#a35d00";cx.lineWidth=2;cx.stroke()}else cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+ if(parts.length)requestAnimationFrame(loop);else{anim=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function flash(){var f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(function(){f.remove()},750)}
+function jackText(t){var j=document.createElement("div");j.className="jack";j.textContent=t;document.body.appendChild(j);setTimeout(function(){j.remove()},1650)}
+
+/* ---- Sauvegarde du tirage en cours (survit à un rechargement de la page) ---- */
+function persistRun(){try{var o={ts:Date.now(),pts:S.pts,combo:S.combo,cur:null};
+ if(cur&&cur.ph)o.cur={qn:cur.q.n,rb:cur.rb,di:DEFIS.indexOf(cur.d),ev:cur.ev||null,items:cur.items,T:cur.T||0,t0:cur.t0,ph:cur.ph,on:cur.on||null,errK:cur.errK||null};
+ localStorage.setItem("ccaProcRun",JSON.stringify(o))}catch(e){}}
+var WL=null,wantWL=false;
+function awake(on){wantWL=on;try{if(on){if(!WL&&navigator.wakeLock&&document.visibilityState==="visible")navigator.wakeLock.request("screen").then(function(l){WL=l;l.addEventListener("release",function(){WL=null})}).catch(function(){})}else if(WL){WL.release();WL=null}}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&wantWL)awake(true);else if(document.visibilityState==="hidden")persistRun()});
+addEventListener("pagehide",persistRun);
+function restore(){var o;try{o=JSON.parse(localStorage.getItem("ccaProcRun")||"null")}catch(e){}
+ if(!o||Date.now()-o.ts>6*3600*1000)return;
+ S.pts=o.pts||0;S.combo=o.combo||0;updHud();
+ var r=o.cur;if(!r||!r.qn||!DEFIS[r.di])return;var rq=eqByName(r.qn);
+ /* le matériel est retrouvé par son NOM, et la rubrique doit exister */
+ if(!rq||!(r.rb in rq.r))return;
+ cur={q:rq,rb:r.rb,d:DEFIS[r.di],items:rq.ev?r.items:rq.r[r.rb],ev:r.ev||undefined,T:r.T,t0:r.t0,on:r.on,errK:r.errK||null};
+ if(!cur.items)return;
+ setReel(0,cellEq(cur.q));setReel(1,cellRub(cur.rb));setReel(2,cellDef(cur.d));
+ busy=true;$("spin").disabled=true;$("spin").classList.remove("pulse");
+ if(r.ph==="m"&&!(cur.T&&Date.now()-cur.t0>=cur.T*1000))mission(true);else reveal(true);
+}
+/* ---- Manche (clic ou glisser) ---- */
+var lv=$("lever"),y0=null;
+lv.addEventListener("pointerdown",function(e){y0=e.clientY;lv.setPointerCapture(e.pointerId)});
+lv.addEventListener("pointerup",function(e){if(y0!==null){y0=null;pull()}});
+lv.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pull()}});
+$("spin").onclick=pull;
+function sndTop(){var t=$("sndTop");if(t)t.textContent=S.snd?"🔊":"🔇"}
+$("sndTop").onclick=function(){S.snd=!S.snd;save();updHud();sndTop()};
+function bindSnd(){var b=$("snd");if(b)b.onclick=function(){S.snd=!S.snd;save();updHud();sndTop()}}
+bindSnd();
+$("mNo").onclick=function(){$("modal").hidden=true};
+$("mYes").onclick=function(){$("modal").hidden=true;quitRound()};
+$("modal").onclick=function(e){if(e.target===$("modal"))$("modal").hidden=true};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("modal").hidden=true});
+$("errBtn").onclick=showErrors;
+$("cfgBtn").onclick=showCfg;
+$("rNo").onclick=function(){$("rmodal").hidden=true};
+$("rmodal").onclick=function(e){if(e.target===$("rmodal"))$("rmodal").hidden=true};
+$("rYes").onclick=function(){$("rmodal").hidden=true;$("sheet").hidden=true;if(busy||cur)quitRound();
+ S.pts=0;S.combo=0;S.best=0;S.n=0;save();ERR={};saveErr();persistRun();
+ setReel(0,cellEq(EQ[0]));setReel(1,cellRub("Les 4 étapes"));setReel(2,cellDef(DEFIS[0]));
+ quitRound();$("panel").querySelector(".k").textContent="Remis à zéro";updHud()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){$("sheet").hidden=true;$("rmodal").hidden=true}});
+makeBulbs();updHud();sndTop();errBadge();restore();
+})();
+</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>

@@ -1,0 +1,26 @@
+{
+ "id": "./slot-procedures.html",
+ "name": "CCA Slot Procédures",
+ "short_name": "Slot Procédures",
+ "start_url": "./slot-procedures.html",
+ "scope": "./slot-procedures.html",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0b0614",
+ "theme_color": "#0b0614",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "slot-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "slot-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
