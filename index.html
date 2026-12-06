@@ -505,12 +505,12 @@ button,a,.opt,.step,.action,.mod,.cchap{touch-action:manipulation}
 <!-- ?v= : force le navigateur à recharger les données après une mise à jour -->
 <script src="modules.js?v=20261129b"></script>
 <script src="modules-secourisme.js?v=20261129b"></script>
-<script src="module-fiche-medic.js?v=20261206a"></script>
+<script src="module-fiche-medic.js?v=20261206b"></script>
 <script src="cours.js?v=20261124k"></script>
 <script src="questions-cours.js?v=20261124j"></script>
 <script src="questions-plus.js?v=20261203a"></script>
 <script>/* questions supplémentaires du manuel (secourisme J1, J2, J3) ajoutées à la banque du cours */
-if (window.QUESTIONS_COURS && window.QUESTIONS_PLUS) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.QUESTIONS_PLUS);</script>
+if (window.QUESTIONS_COURS && window.QUESTIONS_PLUS) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.QUESTIONS_PLUS); if (window.QUESTIONS_COURS && window.FICHE_MEDIC) window.QUESTIONS_COURS.secourisme = (window.QUESTIONS_COURS.secourisme || []).concat(window.FICHE_MEDIC.qs);</script>
 <script>
 // ---------- formations (choix à l'entrée du site) ----------
 const FORMATIONS = {
@@ -552,7 +552,7 @@ const FINAL_DAY = { 1788:1, 1861:1, 1864:1, 1793:1,
 function stepDay(modId, sid) {
   if (modId == 5025) return FINAL_DAY[sid] || null;
   if (modId == 5021 || modId == 5022) return 1;
-  if (modId == 5023 || modId == 5026) return 2;
+  if (modId == 5023) return 2;
   if (modId != 5024) return null;
   if (!J3SET) { J3SET = new Set(); const m = (window.MODULES_SECOURISME || { modules:[] }).modules.find(x => x.id == 5024); let on = false;
     (m ? m.steps : []).forEach(x => { if (x.sid == J3_FROM) on = true; if (on) J3SET.add(x.sid); }); }
@@ -692,18 +692,20 @@ function chooser() {
   const G = FORMATIONS.general, nG = G ? dedupQ([...G.data.modules.flatMap(m => m.steps.filter(isQ)), ...Object.values(window.QUESTIONS_COURS || {}).flat()]).length : 0;
   const forms = Object.entries(FORMATIONS).filter(([, f]) => !f.hidden);
   const card = (onclick, icCls, icn, title, sub, extra = '') => `<button class="action cours-pick ${extra}" onclick="${onclick}"><span class="ic ${icCls}">${ic(icn)}</span><span><b>${title}</b><span>${sub}</span></span></button>`;
+  // carte « fiche médicaments » : dans Modules pour l'app Secourisme, dans Entraînement pour le site complet
+  const ficheCard = () => window.FICHE_MEDIC && FORMATIONS.secourisme && FORMATIONS.secourisme.data ? card(`startFiche()`, 'red', 'list', window.FICHE_MEDIC.title, `La fiche puis ${window.FICHE_MEDIC.qs.length} questions · noms, posologies, contre-indications, précautions, 6 observations`, APP ? 'wide' : 'train') : '';
   const modules = forms.map(([k, f]) => {
     const d = f.data, qs = d ? d.modules.flatMap(m => m.steps.filter(isQ)) : [];
     const good = qs.filter(q => store.q[q.sid]?.last).length;
     const sub = d ? `${d.modules.filter(m => !m.assessment).length} modules · ${qs.length} questions${good ? ` · ${good} maîtrisées` : ''}` : 'Contenu pas encore importé';
     return d ? card(`openFormation('${k}')`, k === 'securite' ? 'blue' : 'red', f.icon, `Module ${f.label}`, sub) : '';
-  }).join('');
+  }).join('') + (APP === 'secourisme' ? ficheCard() : '');
   const cours = (hasCours(3) ? card(`openCours(3,null,null,'Manuel CCA PRATIQUE')`, 'blue', 'book', 'Manuel CCA PRATIQUE', `Sécurité et secourisme · ${COURS.docs['3-manuel'].pages.length} pages`) : '') + [[1, 'recap', 'Fiches récap secourisme', 'Les fiches de l\'école, un geste par fiche', 'red'], [2, 'fiche', 'Fiches de révision Enzo', 'Fiches 0 à 17 · sécurité et secourisme', 'amber']]
     .filter(([id]) => hasCours(id)).map(([id, kind, t, s, col]) => card(`openCours(${id},null,null,'${t.replace(/'/g, "\\'")}')`, col, KIND_IC[kind], t, `${s} · ${COURS.docs[COURS.mods[id][0]].pages.length} pages`, kind === 'fiche' ? 'wide' : '')).join('');
   const train = forms.map(([k, f]) => {
     const d = f.data, n = d ? dedupQ([...d.modules.flatMap(m => m.steps.filter(isQ)), ...((window.QUESTIONS_COURS || {})[k] || [])]).length : 0;
     return d ? card(`openFormation('${k}');trainSetup(true)`, 'amber', 'target', `Entraînement ${f.label}`, `${n} questions · mode révision ou examen`, 'train') : '';
-  }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
+  }).join('') + (FORMATIONS.secourisme && FORMATIONS.secourisme.data ? [1, 2, 3].map(d => card(`trainDay(${d})`, 'red', 'target', `QCM secourisme ${SDAYS[d].t}`, `${sDayCount(d)} questions · ${SDAYS[d].s}`, 'train')).join('') + (APP ? '' : ficheCard()) : '') + (G ? card(`openFormation('general');trainSetup(true)`, 'amber', 'target', 'Entraînement général', `Sécurité + secourisme · ${nG} questions · mode révision ou examen`, 'train wide') : '');
   const nErr = errCount();
   const train2 = card(`openErrors()`, 'red', 'flag', "Mon carnet d'erreurs", nErr ? `${nErr} question${nErr > 1 ? 's' : ''} à retravailler · sortent après ${ERR_OUT} bonnes réponses d'affilée` : 'Aucune erreur pour l\'instant', 'train wide');
   const box = (icn, title, inner) => `<section class="mbox"><h3>${ic(icn)}${title}</h3><div class="mgrid">${inner}</div></section>`;
@@ -1485,6 +1487,15 @@ function resumeSession() {
   // question déjà validée au moment de la coupure : on repart à la suivante
   if (S.res && S.res[S.i] !== undefined && !S.exam) S.i++;
   if (S.exam && S.review && S.review[S.i]) S.i++;
+  render();
+}
+// entraînement « fiche » : la fiche à lire, puis toutes ses questions mélangées
+function startFiche() {
+  const FM = window.FICHE_MEDIC; if (!FM) return;
+  closeCours(); setFormation('secourisme');
+  const qs = (window.QUESTIONS_COURS.secourisme || []).filter(q => q.fiche);
+  S = { title:FM.title + ' – ' + qs.length + ' questions', modId:null, mode:'quiz', train:true,
+    items:[{ sid:'f:00', type:'page', title:'La fiche à connaître par cœur', html:FM.page }, ...shuffle(qs)], i:0, score:0, nq:0, res:{}, review:{}, t0:Date.now() };
   render();
 }
 function abandonSession() { dropSession(); if (FK) home(); else chooser(); }
