@@ -393,12 +393,12 @@ function showCfg(){
  var groups=[],seen={};EQ.forEach(function(q){var f=fam(q.n);if(!seen[f]){seen[f]=[];groups.push([f,seen[f]])}seen[f].push(q)});
  var tot=0;EQ.forEach(function(q){tot+=Object.keys(q.r).length});
  var x='<div class="shd"><h2>⚙️ Réglages</h2><button class="btn alt" id="shClose" aria-label="Fermer">✕</button></div>'+
-  '<p class="hint" style="text-align:left">Choisis ce qui peut tomber sur la machine. Touche une fiche pour tout activer ou tout couper, ou touche une rubrique pour la choisir seule.</p>'+
-  '<div class="ecard cfgtop"><b id="cfgN">'+activeCount()+'</b> / '+tot+' rubriques actives<div class="row"><button class="btn alt" id="cfgAll">Tout cocher</button><button class="btn alt" id="cfgNone">Tout décocher</button></div></div>';
+  '<p class="hint" style="text-align:left">Choisis ce qui peut tomber sur la machine. Touche l\'interrupteur d\'une procédure pour l\'activer ou la couper en entier, ou touche une variable pour la choisir seule.</p>'+
+  '<div class="ecard cfgtop"><b id="cfgN">'+activeCount()+'</b> / '+tot+' variables actives<div class="row"><button class="btn alt" id="cfgAll">Tout cocher</button><button class="btn alt" id="cfgNone">Tout décocher</button></div></div>';
  groups.forEach(function(g){
   if(g[1].length>1)x+='<div class="cfgfam">'+(g[0]==="Apparaux"?"🧰 Les apparaux (p. 21)":esc(g[0]))+'</div>';
   g[1].forEach(function(q){var rs=Object.keys(q.r),on=rs.filter(function(r){return isOn(q.n,r)}).length;
-   x+='<div class="ecard cfgq'+(on?'':' dim')+'" data-q="'+esc(q.n)+'"><button class="cfgm" data-m="'+esc(q.n)+'">'+errIcon(q)+'<span class="t">'+esc(q.n)+'<small>'+on+' / '+rs.length+' rubrique'+(rs.length>1?'s':'')+'</small></span><span class="sw'+(on?' on':'')+'"><i></i></span></button>'+
+   x+='<div class="ecard cfgq'+(on?'':' dim')+'" data-q="'+esc(q.n)+'"><button class="cfgm" data-m="'+esc(q.n)+'">'+errIcon(q)+'<span class="t">'+esc(q.n)+'<small>'+on+' / '+rs.length+' variable'+(rs.length>1?'s':'')+'</small></span><span class="sw'+(on?' on':'')+'"><i></i></span></button>'+
     (rs.length>1?'<div class="chips">'+rs.map(function(r){return '<button class="chip2'+(isOn(q.n,r)?' on':'')+'" data-n="'+esc(q.n)+'" data-r="'+esc(r)+'">'+rubIc(r)+' '+esc(r)+'</button>'}).join("")+'</div>':'')+'</div>'})});
  x+='<div class="ecard" style="margin-top:18px"><button class="cfgm" id="fsTog"><div class="im">⛶</div><span class="t">Plein écran automatique<small>Le jeu passe en plein écran dès que tu touches l\'écran</small></span><span class="sw'+(CFG.fs!==false?' on':'')+'"><i></i></span></button><div class="row"><button class="btn alt" id="fsNow">⛶ Plein écran maintenant</button></div></div>';
  x+='<div class="ecard" style="margin-top:18px"><b>Remettre à zéro</b><p class="hint" style="text-align:left;margin-top:4px">Efface les points, la série, le record, le nombre de tirages et le carnet d\'erreurs. Tes réglages sont gardés.</p><div class="row"><button class="btn" id="cfgRst" style="background:linear-gradient(180deg,#ff6b6b,#d63a3a);box-shadow:0 4px 0 #8a1a1a">↺ Tout remettre à zéro</button></div></div>';
@@ -480,7 +480,7 @@ function animPts(from,to){var t0=performance.now(),d=Math.min(1400,300+(to-from)
 function pull(force){
  if(force&&force.type)force=null;
  if(busy)return;
- if(!force&&!activeCount()){$("panel").innerHTML='<div class="mission"><div class="k">Rien à tirer</div><h2>Tout est décoché</h2><p>Ouvre ⚙️ Réglages et coche au moins une rubrique.</p><div class="row"><button class="btn" id="goCfg">⚙️ Ouvrir les réglages</button></div></div>';$("goCfg").onclick=showCfg;shake($("cab"));return}busy=true;ac();clearInterval(timer);awake(true);
+ if(!force&&!activeCount()){$("panel").innerHTML='<div class="mission"><div class="k">Rien à tirer</div><h2>Tout est décoché</h2><p>Ouvre ⚙️ Réglages et coche au moins une variable.</p><div class="row"><button class="btn" id="goCfg">⚙️ Ouvrir les réglages</button></div></div>';$("goCfg").onclick=showCfg;shake($("cab"));return}busy=true;ac();clearInterval(timer);awake(true);
  var lv=$("lever");lv.classList.add("pulled");sLever();setTimeout(function(){lv.classList.remove("pulled")},420);
  $("spin").disabled=true;$("spin").classList.remove("pulse");setBulbs(1);
  var f=force||autoErr(),pk=f?[f.q,f.rb]:pickCombo(),q=pk[0],rb=pk[1],d=force?DEFIS[5]:wpick(DRAW);
